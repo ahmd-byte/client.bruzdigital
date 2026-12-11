@@ -42,6 +42,52 @@ export function MilestoneStrip({ milestones }: { milestones: RailMilestone[] }) 
   );
 }
 
+/** The rail with each name under its own dot. Decorative: say the same in words nearby. */
+export function MilestoneSteps({ milestones }: { milestones: RailMilestone[] }) {
+  const next = milestones.find((m) => m.status === "upcoming")?.id;
+  return (
+    <div aria-hidden className="hidden auto-cols-fr grid-flow-col sm:grid">
+      {milestones.map((m, i) => {
+        const following = milestones[i + 1];
+        return (
+          <div key={m.id} className="min-w-0">
+            <div className="flex items-center">
+              <Marker status={m.status} />
+              {following && (
+                <span
+                  className={cn(
+                    "h-1 flex-1",
+                    following.status === "upcoming" ? "bg-line" : "bg-brand",
+                  )}
+                />
+              )}
+            </div>
+            <div className="mt-3 pr-3">
+              <p
+                className={cn(
+                  "break-words",
+                  m.status === "current" && "font-semibold",
+                  m.status === "upcoming" && "text-muted",
+                )}
+              >
+                {m.name}
+              </p>
+              <p
+                className={cn(
+                  "text-ui",
+                  m.status === "current" ? "font-medium text-turquoise-text" : "text-muted",
+                )}
+              >
+                {m.id === next ? "Next" : m.status === "upcoming" ? null : word[m.status]}
+              </p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Full vertical rail for a project page. */
 export function MilestoneTimeline({
   milestones,

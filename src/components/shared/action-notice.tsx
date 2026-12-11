@@ -3,11 +3,14 @@ export function ActionNotice({ title, action }: { title: string; action: React.R
   return (
     <section
       aria-label="Waiting for you"
-      className="flex flex-col gap-3 rounded-panel border border-orange bg-orange-tint p-4 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-4 rounded-card bg-orange-tint p-5 shadow-card sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-6"
     >
       <div className="min-w-0">
-        <p className="text-ui font-medium text-orange-text">Waiting for you</p>
-        <p className="font-semibold break-words">{title}</p>
+        <p className="flex items-center gap-2 text-ui font-semibold text-orange-text">
+          <span aria-hidden className="size-2 rounded-full bg-orange" />
+          Waiting for you
+        </p>
+        <p className="mt-1 text-lead font-semibold tracking-tight break-words">{title}</p>
       </div>
       {action}
     </section>

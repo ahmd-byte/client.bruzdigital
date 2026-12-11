@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/shared/states";
+import { EmptyPanel, pageTitle, sectionTitle } from "@/components/shared/client-look";
 import { requireClient } from "@/features/auth/session";
 import { getOwnTeam, listOwnProjects } from "@/features/projects/service";
 import { TeamList } from "@/features/projects/team-list";
@@ -17,16 +17,16 @@ export default async function ClientTeamPage() {
   );
   return (
     <>
-      <h1 className="text-title font-semibold">My Bruz team</h1>
+      <h1 className={pageTitle}>My Bruz team</h1>
       {projects.length === 0 && (
-        <EmptyState
+        <EmptyPanel
           title="No team yet"
           description="You’ll see who is working with you once your first project is set up."
         />
       )}
       {projects.map(({ id, name, people }) => (
         <section key={id} aria-labelledby={id} className="mt-8">
-          <h2 id={id} className="mb-3 text-lead font-semibold break-words">
+          <h2 id={id} className={`mb-3 ${sectionTitle}`}>
             {name}
           </h2>
           <TeamList people={people} />

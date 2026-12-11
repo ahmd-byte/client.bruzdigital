@@ -38,6 +38,9 @@ function SkipLink() {
   );
 }
 
+/** What the badge says, which a spoken name must repeat. */
+const shown = (count: number) => (count > 9 ? "9+" : String(count));
+
 function Badge({ count, className }: { count?: number; className?: string }) {
   if (!count) return null;
   return (
@@ -48,7 +51,7 @@ function Badge({ count, className }: { count?: number; className?: string }) {
         className,
       )}
     >
-      {count > 9 ? "9+" : count}
+      {shown(count)}
     </span>
   );
 }
@@ -102,7 +105,7 @@ export function ClientShell({ items, currentHref, workspaceName, account, childr
   const primary = items.filter((item) => item.primary);
   const rest = items.filter((item) => !item.primary);
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
+    <div data-look="soft" className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
       <SkipLink />
       <header className="flex min-h-14 items-center justify-between gap-4 border-b border-line bg-white px-4 lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:items-stretch lg:justify-start lg:gap-6 lg:border-r lg:border-b-0 lg:p-4 lg:pt-6">
         <div className="flex min-w-0 items-baseline gap-2 lg:flex-col lg:gap-0 lg:px-3">
@@ -189,7 +192,7 @@ export function AdminShell({ items, currentHref, workspaceName, account, childre
         <div className={cn("lg:hidden", items.length < 2 && "hidden")}>
           <Dialog>
             <DialogTrigger
-              aria-label={unread ? `Open menu, ${unread} unread` : "Open menu"}
+              aria-label={unread ? `Open menu, ${shown(unread)} unread` : "Open menu"}
               className="grid size-11 place-items-center rounded-control hover:bg-brand-tint"
             >
               <span className="relative">

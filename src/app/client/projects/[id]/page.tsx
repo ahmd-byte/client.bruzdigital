@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import {
+  BackLink,
+  pageTitle,
+  panel,
+  quietLink,
+  sectionTitle,
+} from "@/components/shared/client-look";
 import { MilestoneTimeline } from "@/components/shared/milestone-rail";
 import { OwnDeliverableList } from "@/features/approvals/own-list";
 import { canApprove, listOwnDeliverables } from "@/features/approvals/service";
 import { requireClient } from "@/features/auth/session";
-import { Standing, StatusLine } from "@/features/projects/project-summary";
+import { ProjectFacts, Standing, StatusLine } from "@/features/projects/project-panel";
 import { toRail } from "@/features/projects/rules";
 import { getOwnProject, getOwnTeam } from "@/features/projects/service";
 import { TeamList } from "@/features/projects/team-list";
@@ -13,8 +20,6 @@ import { UpdateList } from "@/features/updates/update-list";
 import { formatDate } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Project" };
-
-const linkStyles = "inline-block py-2 text-brand underline underline-offset-4";
 
 export default async function ClientProjectPage({ params }: PageProps<"/client/projects/[id]">) {
   await requireClient();
@@ -37,48 +42,46 @@ export default async function ClientProjectPage({ params }: PageProps<"/client/p
   });
   return (
     <>
-      <Link href="/client/projects" className={linkStyles}>
-        Projects
-      </Link>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <h1 className="min-w-0 text-title font-semibold break-words">{project.name}</h1>
-          <StatusLine status={project.status} progress={project.progress} />
-        </div>
-        {project.description && (
-          <p className="max-w-prose break-words whitespace-pre-line">{project.description}</p>
-        )}
+      <BackLink href="/client/projects">Projects</BackLink>
+      <h1 className={pageTitle}>{project.name}</h1>
+      <div className="mt-1">
+        <StatusLine status={project.status} progress={project.progress} />
+      </div>
+      {project.description && (
+        <p className="mt-4 max-w-prose break-words whitespace-pre-line">{project.description}</p>
+      )}
+      <div className={`mt-6 grid gap-6 p-5 sm:p-8 ${panel}`}>
         <Standing {...project} />
-        {project.target_date && (
-          <p className="text-muted">Expected by {formatDate(project.target_date)}</p>
-        )}
+        <ProjectFacts due={project.target_date} />
       </div>
 
       {timeline.length > 0 && (
-        <section aria-labelledby="milestones" className="mt-10">
-          <h2 id="milestones" className="mb-4 text-lead font-semibold">
+        <section aria-labelledby="milestones" className="mt-12">
+          <h2 id="milestones" className={`mb-3 ${sectionTitle}`}>
             Milestones
           </h2>
-          <MilestoneTimeline milestones={timeline} />
+          <div className={`p-5 sm:p-8 ${panel}`}>
+            <MilestoneTimeline milestones={timeline} />
+          </div>
         </section>
       )}
 
       {deliverables.length > 0 && (
-        <section aria-labelledby="approvals" className="mt-10">
-          <h2 id="approvals" className="mb-2 text-lead font-semibold">
+        <section aria-labelledby="approvals" className="mt-12">
+          <h2 id="approvals" className={`mb-3 ${sectionTitle}`}>
             Approvals
           </h2>
           <OwnDeliverableList items={deliverables} approver={approver} hideProject />
         </section>
       )}
 
-      <section aria-labelledby="updates" className="mt-10">
+      <section aria-labelledby="updates" className="mt-12">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
-          <h2 id="updates" className="text-lead font-semibold">
+          <h2 id="updates" className={sectionTitle}>
             Latest updates
           </h2>
           {next && (
-            <Link href={`/client/updates?project=${id}`} className={linkStyles}>
+            <Link href={`/client/updates?project=${id}`} className={quietLink}>
               All updates for this project
             </Link>
           )}
@@ -90,8 +93,8 @@ export default async function ClientProjectPage({ params }: PageProps<"/client/p
         )}
       </section>
 
-      <section aria-labelledby="team" className="mt-10">
-        <h2 id="team" className="mb-3 text-lead font-semibold">
+      <section aria-labelledby="team" className="mt-12">
+        <h2 id="team" className={`mb-3 ${sectionTitle}`}>
           Your Bruz team
         </h2>
         <TeamList people={team} />

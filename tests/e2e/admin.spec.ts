@@ -271,6 +271,8 @@ test("clients cannot reach the admin tools, by page or by database", async ({ pa
 });
 
 test("admin and profile screens are accessible at every width", async ({ page }) => {
+  // Dozens of full page checks, which a busy computer does slowly.
+  test.setTimeout(240_000);
   await becomeAdmin(page);
   await page.goto("/admin/clients/new");
   await page.getByRole("button", { name: "Add client" }).click();

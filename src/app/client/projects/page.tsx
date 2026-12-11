@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { MilestoneStrip } from "@/components/shared/milestone-rail";
-import { EmptyState } from "@/components/shared/states";
+import { EmptyPanel, pageTitle } from "@/components/shared/client-look";
 import { requireClient } from "@/features/auth/session";
-import { ProjectSummary } from "@/features/projects/project-summary";
-import { toRail } from "@/features/projects/rules";
+import { ProjectPanel } from "@/features/projects/project-panel";
 import { listOwnProjects } from "@/features/projects/service";
 
 export const metadata: Metadata = { title: "Projects" };
@@ -13,20 +11,16 @@ export default async function ClientProjectsPage() {
   const projects = await listOwnProjects();
   return (
     <>
-      <h1 className="text-title font-semibold">Projects</h1>
+      <h1 className={pageTitle}>Projects</h1>
       {projects.length === 0 ? (
-        <EmptyState
+        <EmptyPanel
           title="No projects yet"
           description="Your first project will appear here as soon as we set it up."
         />
       ) : (
-        <ul className="mt-6 divide-y divide-line border-y border-line">
+        <ul className="mt-6 grid gap-5">
           {projects.map((project) => (
-            <ProjectSummary key={project.id} project={project}>
-              {project.milestones.length > 0 && (
-                <MilestoneStrip milestones={toRail(project.milestones, project.status)} />
-              )}
-            </ProjectSummary>
+            <ProjectPanel key={project.id} project={project} />
           ))}
         </ul>
       )}

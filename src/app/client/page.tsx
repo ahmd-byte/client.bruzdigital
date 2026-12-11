@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { ActionNotice } from "@/components/shared/action-notice";
-import { EmptyState } from "@/components/shared/states";
+import { EmptyPanel, pageTitle, quietLink, sectionTitle } from "@/components/shared/client-look";
 import { canApprove, listOwnDeliverables } from "@/features/approvals/service";
 import { requireClient } from "@/features/auth/session";
 import { buttonStyles } from "@/components/ui/button";
-import { ProjectSummary, Standing } from "@/features/projects/project-summary";
+import { ProjectPanel } from "@/features/projects/project-panel";
 import { isActive } from "@/features/projects/rules";
 import { getOwnTeam, listOwnProjects } from "@/features/projects/service";
 import { listOwnUpdates } from "@/features/updates/service";
 import { UpdateList } from "@/features/updates/update-list";
-import { formatDate } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Overview" };
-
-const linkStyles = "inline-block py-2 text-brand underline underline-offset-4";
 
 export default async function ClientOverviewPage() {
   const { name } = await requireClient();
@@ -35,7 +33,7 @@ export default async function ClientOverviewPage() {
   );
   return (
     <>
-      <h1 className="text-title font-semibold break-words">Welcome, {name}</h1>
+      <h1 className={pageTitle}>Welcome, {name}</h1>
       {waiting.length > 0 && (
         <div className="mt-6">
           <ActionNotice
@@ -49,7 +47,9 @@ export default async function ClientOverviewPage() {
                 href={
                   waiting.length === 1 ? `/client/approvals/${waiting[0]!.id}` : "/client/approvals"
                 }
-                className={buttonStyles()}
+                className={buttonStyles({
+                  className: "h-12 px-7 transition duration-150 motion-safe:active:scale-[0.97]",
+                })}
               >
                 Review
               </Link>
@@ -58,47 +58,38 @@ export default async function ClientOverviewPage() {
         </div>
       )}
       {all.length === 0 && (
-        <EmptyState
+        <EmptyPanel
           title="No projects yet"
           description="Your first project will appear here as soon as we set it up."
         />
       )}
       {all.length > 0 && active.length === 0 && (
-        <EmptyState
+        <EmptyPanel
           title="No work in progress"
           description="All your projects are finished."
           action={
-            <Link href="/client/projects" className={linkStyles}>
+            <Link href="/client/projects" className={quietLink}>
               See your projects
             </Link>
           }
         />
       )}
       {active.length > 0 && (
-        <ul className="mt-6 divide-y divide-line border-y border-line">
+        <ul className="mt-6 grid gap-5">
           {active.map(({ project, lead }) => (
-            <ProjectSummary key={project.id} project={project}>
-              <Standing {...project} />
-              <p className="break-words text-muted">
-                {[
-                  project.target_date && `Expected by ${formatDate(project.target_date)}.`,
-                  lead && `Led by ${lead}.`,
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-              </p>
-            </ProjectSummary>
+            <ProjectPanel key={project.id} project={project} lead={lead} />
           ))}
         </ul>
       )}
       {updates.length > 0 && (
-        <section aria-labelledby="updates" className="mt-8">
-          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
-            <h2 id="updates" className="text-lead font-semibold">
+        <section aria-labelledby="updates" className="mt-12">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
+            <h2 id="updates" className={sectionTitle}>
               Latest updates
             </h2>
-            <Link href="/client/updates" className={linkStyles}>
+            <Link href="/client/updates" className={quietLink}>
               All updates
+              <ChevronRight size={16} aria-hidden />
             </Link>
           </div>
           <UpdateList updates={updates} as="h3" />

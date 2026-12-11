@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BackLink, pageTitle, panel, sectionTitle } from "@/components/shared/client-look";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { DecisionForm } from "@/features/approvals/forms";
 import { clientStatusName, clientVersionStatusNames } from "@/features/approvals/rules";
@@ -19,14 +19,9 @@ export default async function ClientApprovalPage({ params }: PageProps<"/client/
   const waiting = version.status === "submitted";
   return (
     <>
-      <Link
-        href="/client/approvals"
-        className="inline-block py-2 text-brand underline underline-offset-4"
-      >
-        Approvals
-      </Link>
-      <h1 className="text-title font-semibold break-words">{deliverable.title}</h1>
-      <p className="break-words text-muted">
+      <BackLink href="/client/approvals">Approvals</BackLink>
+      <h1 className={pageTitle}>{deliverable.title}</h1>
+      <p className="mt-1 break-words text-muted">
         {deliverable.projects.name}
         {deliverable.milestones && `, ${deliverable.milestones.name}`}
       </p>
@@ -38,14 +33,16 @@ export default async function ClientApprovalPage({ params }: PageProps<"/client/
         </span>
       </p>
 
-      <VersionDetails version={version} />
+      <div className={`p-5 sm:p-8 ${panel}`}>
+        <VersionDetails version={version} />
+      </div>
 
       {waiting && approver && (
         <section
           aria-labelledby="answer"
-          className="mt-8 rounded-panel border border-orange bg-orange-tint p-4"
+          className="mt-5 rounded-card bg-orange-tint p-5 shadow-card sm:p-8"
         >
-          <h2 id="answer" className="mb-3 text-lead font-semibold">
+          <h2 id="answer" className={`mb-4 ${sectionTitle}`}>
             Are you happy with this?
           </h2>
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -65,7 +62,7 @@ export default async function ClientApprovalPage({ params }: PageProps<"/client/
         <p className="mt-8">We’re working on it. A new version will appear here.</p>
       )}
 
-      <VersionHistory versions={earlier} statusNames={clientVersionStatusNames} />
+      <VersionHistory versions={earlier} statusNames={clientVersionStatusNames} soft />
     </>
   );
 }

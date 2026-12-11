@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageTitle } from "@/components/shared/client-look";
 import { requireClient } from "@/features/auth/session";
 import { Notifications } from "@/features/notifications/notification-page";
 
@@ -10,7 +11,7 @@ export default async function ClientNotificationsPage({
   await requireClient();
   return (
     <>
-      <h1 className="mb-6 text-title font-semibold">Notifications</h1>
+      <h1 className={`mb-6 ${pageTitle}`}>Notifications</h1>
       <Notifications
         path="/client/notifications"
         before={(await searchParams).before}

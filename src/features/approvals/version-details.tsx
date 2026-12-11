@@ -1,5 +1,7 @@
+import { panel, panelSides, sectionTitle } from "@/components/shared/client-look";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { fileSize } from "@/lib/files";
+import { cn } from "@/lib/utils";
 import type { Version } from "./service";
 
 const text = "max-w-prose break-words whitespace-pre-line";
@@ -70,17 +72,25 @@ export function VersionDetails({
 export function VersionHistory({
   versions,
   statusNames,
+  soft,
 }: {
   versions: Version[];
   statusNames: Record<Version["status"], string>;
+  /** As client pages look. */
+  soft?: boolean;
 }) {
   if (versions.length === 0) return null;
   return (
     <section aria-labelledby="history" className="mt-10">
-      <h2 id="history" className="mb-2 font-semibold">
+      <h2 id="history" className={soft ? `mb-3 ${sectionTitle}` : "mb-2 font-semibold"}>
         Earlier versions
       </h2>
-      <ul className="divide-y divide-line border-y border-line">
+      <ul
+        className={cn(
+          "divide-y divide-line",
+          soft ? [panel, panelSides, "py-2"] : "border-y border-line",
+        )}
+      >
         {versions.map((version) => (
           <li key={version.id} className="py-4">
             <h3 className="font-medium">Version {version.number}</h3>

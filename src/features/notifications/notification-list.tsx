@@ -1,3 +1,4 @@
+import { panel } from "@/components/shared/client-look";
 import { formatDateTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { openNotification } from "./actions";
@@ -5,9 +6,14 @@ import { sentence } from "./kinds";
 import type { Notification } from "./service";
 
 /** Each is a button, not a link, because opening one also marks it read. */
-export function NotificationList({ items }: { items: Notification[] }) {
+export function NotificationList({ items, soft }: { items: Notification[]; soft?: boolean }) {
   return (
-    <ul className="divide-y divide-line border-y border-line">
+    <ul
+      className={cn(
+        "divide-y divide-line",
+        soft ? [panel, "overflow-hidden"] : "border-y border-line",
+      )}
+    >
       {items.map((item) => {
         const unread = item.read_at === null;
         return (
@@ -15,7 +21,10 @@ export function NotificationList({ items }: { items: Notification[] }) {
             <form action={openNotification.bind(null, item.id)}>
               <button
                 type="submit"
-                className="flex w-full items-start gap-3 py-3 text-left transition-colors duration-150 hover:bg-brand-tint/60"
+                className={cn(
+                  "flex w-full items-start gap-3 text-left -outline-offset-2 transition-colors duration-150",
+                  soft ? "px-5 py-4 hover:bg-frost sm:px-8" : "py-3 hover:bg-brand-tint/60",
+                )}
               >
                 <span
                   aria-hidden

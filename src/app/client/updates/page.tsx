@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
-import { EmptyState } from "@/components/shared/states";
+import { EmptyPanel, pageTitle, quietLink } from "@/components/shared/client-look";
 import { requireClient } from "@/features/auth/session";
 import { getOwnProject } from "@/features/projects/service";
 import { listOwnUpdates } from "@/features/updates/service";
 import { UpdateList } from "@/features/updates/update-list";
 
 export const metadata: Metadata = { title: "Progress updates" };
-
-const linkStyles = "inline-block py-2 text-brand underline underline-offset-4";
 
 const filterSchema = z.object({
   project: z.uuid().optional().catch(undefined),
@@ -28,17 +26,20 @@ export default async function ClientUpdatesPage({ searchParams }: PageProps<"/cl
   if (next) older.set("before", next);
   return (
     <>
-      <h1 className="text-title font-semibold">Progress updates</h1>
+      <h1 className={pageTitle}>Progress updates</h1>
       {project && (
         <p className="mt-1 break-words text-muted">
           For {project.name}.{" "}
-          <Link href="/client/updates" className={linkStyles}>
+          <Link
+            href="/client/updates"
+            className="inline-block py-2 text-brand underline underline-offset-4"
+          >
             Show all projects
           </Link>
         </p>
       )}
       {updates.length === 0 ? (
-        <EmptyState
+        <EmptyPanel
           title={before ? "No older updates" : "No updates yet"}
           description="We’ll post progress here as we work."
         />
@@ -48,7 +49,7 @@ export default async function ClientUpdatesPage({ searchParams }: PageProps<"/cl
         </div>
       )}
       {next && (
-        <Link href={`/client/updates?${older}`} className={linkStyles}>
+        <Link href={`/client/updates?${older}`} className={`mt-3 ${quietLink}`}>
           Older updates
         </Link>
       )}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { z } from "zod";
+import { EmptyPanel, quietLink } from "@/components/shared/client-look";
 import { EmptyState } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { markAllRead } from "./actions";
@@ -14,6 +15,7 @@ type Props = { path: string; before: unknown; empty: string; dense?: boolean };
 export async function Notifications({ path, before: given, empty, dense }: Props) {
   const before = beforeSchema.parse(given);
   const [{ items, next }, unread] = await Promise.all([listNotifications(before), countUnread()]);
+  const Empty = dense ? EmptyState : EmptyPanel;
   return (
     <>
       {unread > 0 && (
@@ -24,14 +26,18 @@ export async function Notifications({ path, before: given, empty, dense }: Props
         </form>
       )}
       {items.length === 0 ? (
-        <EmptyState title={before ? "Nothing older" : "Nothing yet"} description={empty} />
+        <Empty title={before ? "Nothing older" : "Nothing yet"} description={empty} />
       ) : (
-        <NotificationList items={items} />
+        <NotificationList items={items} soft={!dense} />
       )}
       {next && (
         <Link
           href={`${path}?${new URLSearchParams({ before: next })}`}
-          className="inline-block py-2 text-brand underline underline-offset-4"
+          className={
+            dense
+              ? "inline-block py-2 text-brand underline underline-offset-4"
+              : `mt-2 ${quietLink}`
+          }
         >
           Older notifications
         </Link>
