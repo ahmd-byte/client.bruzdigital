@@ -15,9 +15,17 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "db:start": "supabase start -x imgproxy,supavisor,postgres-meta",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:env": "node scripts/local-env.mjs",
+    "admin:invite": "node scripts/invite-admin.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.90.0",
@@ -40,6 +48,7 @@
     "eslint-config-next": "16.5.1",
     "prettier": "3.10.2",
     "prettier-plugin-tailwindcss": "0.8.1",
+    "supabase": "3.6.0",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vitest": "5.1.2"

@@ -2,7 +2,7 @@
 
 A private workspace where Bruz Digital's clients see progress and approve work.
 
-**Status: Stage 1, foundation. No sign-in, database or real features yet. Not deployed; production deployment is locked.**
+**Status: Stage 2, database and sign-in. Workspaces are empty until Stage 3. Not deployed; production deployment is locked.**
 
 ## Documents
 
@@ -10,22 +10,29 @@ A private workspace where Bruz Digital's clients see progress and approve work.
 
 ## Local setup
 
-Needed: Node 22.12+ (24 preferred), npm, and Microsoft Edge for browser tests (or set `PLAYWRIGHT_CHANNEL`). Docker Desktop is needed from Stage 2.
+Needed: Node 22.12+ (24 preferred), npm, and Microsoft Edge for browser tests (or set `PLAYWRIGHT_CHANNEL`). Docker Desktop must be running; the first `db:start` downloads a few gigabytes.
 
 ```powershell
 npm ci --ignore-scripts
-Copy-Item .env.example .env.local
+npm run db:start
+npm run db:reset
+npm run db:env
+npm run admin:invite -- you@example.com "Your Name"
 npm run dev
 ```
 
-Open <http://localhost:3000/dev/design>. AI, GitHub and email settings can stay blank.
+Open the printed invitation link to create your admin account; you'll need an authenticator app. Emails are caught at <http://localhost:54324> and never sent. Design previews are at <http://localhost:3000/dev/design>.
+
+`db:reset` **erases the local database**, so run it only for first setup or to start over. AI, GitHub and email settings can stay blank.
 
 | Command | Does |
 |---|---|
 | `npm run check` | Types, lint, formatting, unit tests |
 | `npm run test:e2e` | Builds, then runs browser and accessibility tests |
+| `npm run db:test` | Database access tests |
+| `npm run db:stop` | Stops the local database, keeping its data |
 | `npm run format` | Fixes formatting |
 
 ## Limitations
 
-Only design previews exist. The first build needs internet access to fetch the font. GitHub, DeepSeek and email stay on fixtures and local adapters until separately authorised.
+**Use made-up data only:** the local database uses well-known passwords and can be reached from your network. The first build needs internet access to fetch the font. GitHub, DeepSeek and email stay on fixtures and local adapters until separately authorised.

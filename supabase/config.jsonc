@@ -1,0 +1,64 @@
+// Local development only. The hosted project is configured separately; see SECURITY.md section 4.
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "client.bruzdigital",
+  "api": {
+    "enabled": true,
+    "port": 54321,
+    // Only "public" is reachable; the "private" schema and GraphQL are not.
+    "schemas": ["public"],
+    "extra_search_path": ["public", "extensions"],
+    "max_rows": 1000,
+  },
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    "major_version": 17,
+    "migrations": { "enabled": true },
+    "seed": { "enabled": false },
+  },
+  "realtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "storage": { "enabled": true, "file_size_limit": "10MiB" },
+  // Catches every email locally at http://localhost:54324. Nothing is ever sent.
+  "local_smtp": { "enabled": true, "port": 54324 },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://localhost:3000",
+    "jwt_expiry": 3600,
+    "enable_refresh_token_rotation": true,
+    "refresh_token_reuse_interval": 10,
+    // Accounts are created only by accepting an invitation.
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 12,
+    "rate_limit": {
+      "email_sent": 100,
+      "token_refresh": 150,
+      // The app signs people in from one server address, and limits attempts itself.
+      "sign_in_sign_ups": 1000,
+      "token_verifications": 1000,
+    },
+    "email": {
+      "enabled": true,
+      "double_confirm_changes": true,
+      "enable_confirmations": true,
+      "secure_password_change": true,
+      "max_frequency": "1s",
+      "otp_length": 6,
+      "otp_expiry": 3600,
+      "template": {
+        "recovery": {
+          "subject": "Reset your Bruz Digital password",
+          "content_path": "./supabase/templates/recovery.html",
+        },
+      },
+    },
+    "mfa": {
+      "max_enrolled_factors": 10,
+      "totp": { "enroll_enabled": true, "verify_enabled": true },
+    },
+  },
+}

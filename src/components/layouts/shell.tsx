@@ -13,6 +13,8 @@ type ShellProps = {
   items: NavItem[];
   currentHref: string;
   workspaceName: string;
+  /** Sign-out and similar; sits in the header on phones and the sidebar on desktop. */
+  account?: React.ReactNode;
   children: React.ReactNode;
 };
 
@@ -65,7 +67,7 @@ function NavList({
 }
 
 /** Roomy layout: sidebar on desktop, bottom bar on phones. */
-export function ClientShell({ items, currentHref, workspaceName, children }: ShellProps) {
+export function ClientShell({ items, currentHref, workspaceName, account, children }: ShellProps) {
   const primary = items.filter((item) => item.primary);
   const rest = items.filter((item) => !item.primary);
   return (
@@ -81,6 +83,7 @@ export function ClientShell({ items, currentHref, workspaceName, children }: She
         <nav aria-label="Main" className="hidden lg:block">
           <NavList items={items} currentHref={currentHref} />
         </nav>
+        <div className="lg:mt-auto lg:px-3">{account}</div>
       </header>
 
       <main id="main" tabIndex={-1} className="min-w-0 px-4 py-6 pb-28 sm:px-8 lg:px-12 lg:py-10">
@@ -89,7 +92,10 @@ export function ClientShell({ items, currentHref, workspaceName, children }: She
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className={cn(
+          "fixed inset-x-0 bottom-0 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden",
+          items.length < 2 && "hidden",
+        )}
       >
         <ul className="flex">
           {primary.map(({ label, href, icon: Icon }) => (
@@ -129,7 +135,7 @@ export function ClientShell({ items, currentHref, workspaceName, children }: She
 }
 
 /** Dense layout: fixed sidebar on desktop, menu dialog on small screens. */
-export function AdminShell({ items, currentHref, workspaceName, children }: ShellProps) {
+export function AdminShell({ items, currentHref, workspaceName, account, children }: ShellProps) {
   return (
     <div className="min-h-dvh bg-white text-ui lg:grid lg:grid-cols-[13rem_1fr]">
       <SkipLink />
@@ -141,7 +147,8 @@ export function AdminShell({ items, currentHref, workspaceName, children }: Shel
         <nav aria-label="Main" className="hidden lg:block">
           <NavList items={items} currentHref={currentHref} dense />
         </nav>
-        <div className="lg:hidden">
+        <div className="ml-auto lg:mt-auto lg:ml-0 lg:px-3">{account}</div>
+        <div className={cn("lg:hidden", items.length < 2 && "hidden")}>
           <Dialog>
             <DialogTrigger
               aria-label="Open menu"

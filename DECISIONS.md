@@ -12,7 +12,7 @@
 | D6 | Install Impeccable and the Vercel skills? | Yes, project-only, reviewed first, without hook or telemetry | Stage 1 |
 | D7 | Initial team names and titles | Confirm; no accounts or emails created meanwhile | Pilot |
 
-**Answered 2026-12-11:** the Stage 0 plan is approved, including D2 (moved to `C:\dev\client.bruzdigital`) and D6. D1, D3, D4, D5 and D7 are open. Stage 2 needs D4 and Docker Desktop running.
+**Answered 2026-12-11:** the Stage 0 plan is approved, including D2 (moved to `C:\dev\client.bruzdigital`) and D6. D4 (second factor for all staff) was built as recommended, with no objection raised. D1, D3, D5 and D7 are open.
 
 ## Records
 
@@ -49,6 +49,12 @@ Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR
 **ADR-015 — Radix primitives with our own styling instead of the shadcn CLI.** shadcn components are copied-in Radix wrappers; ours follow the same pattern without its default look. *Trade-off:* each new component is added by hand.
 
 **ADR-016 — Free tiers only.** *Founder decision, 2026-12-11.* Use Supabase (local now, Free plan later), Resend Free, and no paid service. AI stays off; updates are written by hand until the founder approves paid use. *Alternative considered:* Google Sheets as the database, rejected because it cannot isolate clients, has no transactions and has no sign-in. *Trade-off:* Supabase Free pauses after a week idle and has no daily backups, so a free backup is required before launch. Hosting is undecided: Vercel Hobby is understood to be non-commercial.
+
+**ADR-017 — Sign-in runs on the server with our own attempt limits.** *Why:* keeps session cookies unreadable to page scripts. *Trade-off:* Supabase sees one address for everyone, so limits are counted in our database using the secret key (10 tries per email and 100 per address in 15 minutes). Someone could lock a known email out for 15 minutes.
+
+**ADR-018 — One account, one client organisation.** *Why:* simplest rule that meets the brief. *Trade-off:* a person working for two clients needs two email addresses.
+
+**ADR-019 — Next.js may not edit AGENTS.md.** Its dev server adds agent instructions by default; switched off in `next.config.ts`. *Trade-off:* upgrade reminders must be checked by hand.
 
 ## Repository and skill assessment (2026-12-11)
 

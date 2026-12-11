@@ -87,3 +87,5 @@ From the Stage 1 review at 360, 768 and 1280 px:
 - Hanken Grotesk is in use; the planned comparison with a second typeface was not done.
 - The official logo is needed. A text wordmark and a placeholder icon stand in.
 - Screen-reader testing by hand has not been done.
+
+From Stage 2: sign-in, invitation and two-step pages were checked at all three widths with no open issues.

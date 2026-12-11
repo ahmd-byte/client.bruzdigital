@@ -29,7 +29,7 @@ export function ErrorState({ onRetry, as }: { onRetry?: () => void; as?: Heading
       <EmptyState
         as={as}
         title="Something went wrong"
-        description="Try again. If it keeps happening, tell your project lead."
+        description="Try again. If it keeps happening, contact Bruz Digital."
         action={onRetry && <Button onClick={onRetry}>Try again</Button>}
       />
     </div>

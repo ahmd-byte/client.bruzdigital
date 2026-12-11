@@ -1,6 +1,6 @@
 # Security
 
-Status: **design, except** security headers, per-request CSP nonce and startup configuration checks, which are implemented and tested (Stage 1).
+Status: implemented and tested so far: T1–T3 for identity tables, T5–T7, T14, T15, T17 pending the founder; security headers and startup checks. Everything else is design. Tests: `supabase/tests`, `tests/e2e/auth.spec.ts`.
 
 ## 1. Protecting
 
@@ -34,11 +34,17 @@ The role matrix is in [PRD.md](PRD.md) §4. Deny by default: RLS is enabled in t
 
 ## 4. Sessions
 
-HTTP-only, Secure, SameSite=Lax cookies; proposed 8-hour inactivity limit for staff and 7 days for clients. Identity is verified on the server on every request. The proxy is never the only check. Suspension, password change or role reduction revokes sessions.
+HTTP-only, SameSite=Lax cookies, Secure when the address is https. Identity is verified on the server on every request. The proxy is never the only check.
+
+Suspension and role changes apply on the next request, because access is read from tables. A password reset ends other sessions, but a token already issued stays valid for up to an hour. All staff need a second factor (`aal2`), enforced in the database. Changing a password needs an emailed link from the last 15 minutes.
+
+**Known gaps:** no inactivity limit yet (proposed: 8 hours for staff, 7 days for clients); no self-service recovery for a lost authenticator, so a super admin must reset it through Supabase; leaked-password checking is off.
+
+**Hosted project checklist:** the local file `supabase/config.jsonc` does not configure a hosted project. Before launch, set there by hand: sign-up disabled, 12-character minimum, TOTP on, the recovery email template, the site URL, only the `public` schema exposed, GraphQL off, and real email delivery. Then run the direct-API tests against it.
 
 ## 5. Secrets
 
-Server-only, validated at startup, never logged. Production refuses to start if a required secret is missing. The Supabase secret key may be used only by invitation acceptance, webhook ingestion and the job runner. Any suspected leak means rotate first, investigate second. Committed secrets are treated as leaked even if later removed.
+Server-only, validated at startup, never logged. Production refuses to start if a required secret is missing. The Supabase secret key may be used only by invitation acceptance, the sign-in attempt limiter, webhook ingestion, the job runner, and the local-only setup script and tests. Any suspected leak means rotate first, investigate second. Committed secrets are treated as leaked even if later removed.
 
 ## 6. AI and privacy
 

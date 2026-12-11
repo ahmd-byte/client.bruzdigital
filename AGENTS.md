@@ -11,7 +11,7 @@ Deploy anywhere; push to a remote; change DNS; buy or subscribe; touch productio
 - TypeScript strict. No `any` or suppression without a comment saying why.
 - Page or action → service → query. Permission check in the service **and** RLS.
 - Validate every external input with Zod. Never trust a role, organisation or project ID from the browser.
-- The secret key only in the three places named in SECURITY §5.
+- The secret key only in the places named in SECURITY §5.
 - Every new table: RLS, policies, indexes and pgTAP tests in the same change.
 - Schema changes by migration only; never edit one that has been shared.
 - No new dependency without a need, a licence and maintenance check, and an ADR if significant.

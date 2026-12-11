@@ -6,6 +6,10 @@ export default defineConfig({
   testDir: "tests/e2e",
   forbidOnly: !!process.env.CI,
   fullyParallel: true,
+  // The local database and browsers share one machine.
+  workers: 2,
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
   reporter: "list",
   use: {
     baseURL: `http://localhost:${port}`,

@@ -60,8 +60,8 @@ Call direction: **page or action → service → query**. A service checks permi
 
 - Supabase Auth with email and password. Public sign-up disabled.
 - Permission facts live in tables, **not in JWT claims**, so suspension and role changes apply on the next request instead of at token expiry.
-- RLS helpers live in a non-exposed `private` schema as `security definer` functions with an empty `search_path`: `is_super_admin()` (also requires `aal2`), `is_staff()`, `project_role(project_id)`, `can_access_org(org_id)` (requires an active member and an active organisation).
-- Server actions use the **user's** session, so RLS applies. The secret key is confined to invitation acceptance, webhook ingestion and the job runner.
+- RLS helpers live in a non-exposed `private` schema as `security definer` functions with an empty `search_path`: `is_staff()` and `is_super_admin()` (both require `aal2`), `my_organisation_id()` (requires an active member and an active organisation), and from Stage 4 `project_role(project_id)`.
+- Server actions use the **user's** session, so RLS applies. The secret key is confined to the callers in SECURITY §5.
 
 **RLS filters rows, not columns.** Since the publishable key is public, a client can query any readable row in full. Internal data therefore lives in separate staff-only tables (`client_internal_notes`, `project_repositories`, `tasks`), and clients get team members through a function returning name, title and avatar only.
 
@@ -106,7 +106,7 @@ Changes from the brief's list: `staff_roles` became `staff_members`; `approval_r
 | Table | Key rules |
 |---|---|
 | client_organisations | status check; no internal fields |
-| client_memberships | unique (organisation, user); `can_approve`; status |
+| client_memberships | one organisation per account; `can_approve`; status |
 | invitations | unique token hash; expires, accepted, revoked timestamps; target organisation or staff role |
 | projects | `organisation_id`; status; `external_ai_enabled` default **false**; unique (id, organisation_id) |
 | project_members | unique (project, staff); role lead or member; **partial unique index: one lead per project** |
