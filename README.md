@@ -103,6 +103,7 @@ flowchart LR
 | `npm run check` | Types, lint, formatting and unit tests |
 | `npm run test:e2e` | Browser and accessibility tests. Needs Microsoft Edge, or set `PLAYWRIGHT_CHANNEL` |
 | `npm run db:test` | Database access tests |
+| `npm run backup -- "D:\Backups" --local` | Saves the local data; see [backup](docs/launch/backup.md) |
 | `npm run jobs` | Runs waiting background jobs |
 | `npm run github:demo -- owner/name` | Sends made-up GitHub activity |
 | `npm run admin:invite -- you@example.com "Your Name"` | Invites a real first admin |
@@ -120,7 +121,7 @@ flowchart LR
 
 ## Status
 
-Stages 0–10 of 11 are built and tested. **It is not deployed, and production deployment is locked.** No real email or AI request has ever been sent. Next is preparing for deployment; see the [roadmap](ROADMAP.md).
+All 11 stages are built and tested. **It is not deployed, and production deployment is locked.** No real email or AI request has ever been sent. What launching would take is in the [launch guide](docs/launch/README.md).
 
 ## Documents
 

@@ -153,7 +153,7 @@ Project lead or super admin may make the rest. Archiving is a separate flag, sup
 
 ## 7. Background jobs
 
-`processing_jobs` in Postgres; workers claim with `FOR UPDATE SKIP LOCKED` and a lease. Failures retry with exponential backoff and jitter, up to 5 attempts, then *dead*, shown under Integrations and reported to super admins once a day for each kind. `POST /api/jobs/run` is protected by `JOB_RUNNER_SECRET`. Locally it is called by `npm run jobs`; in production the scheduler is Supabase Cron (`pg_cron`), avoiding Vercel Cron, which is once-daily on Hobby and now labelled legacy.
+`processing_jobs` in Postgres; workers claim with `FOR UPDATE SKIP LOCKED` and a lease. Failures retry with exponential backoff and jitter, up to 5 attempts, then *dead*, shown under Integrations and reported to super admins once a day for each kind. `POST /api/jobs/run` is protected by `JOB_RUNNER_SECRET`. Locally it is called by `npm run jobs`; in production the scheduler is Supabase Cron (`pg_cron`), set up in [launch day](docs/launch/launch-day.md), avoiding Vercel Cron, which is once-daily on Hobby and now labelled legacy.
 
 Jobs: `github.process`, `ai.draft`, `email.send`, `milestone.overdue_scan`, `summary.daily`, `summary.weekly`.
 

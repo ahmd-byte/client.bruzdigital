@@ -15,7 +15,7 @@ One stage at a time. Each ends with the quality gates in [AGENTS.md](AGENTS.md) 
 | 8 Review centre and approvals | 5, 7 | Scenario D passes; duplicate publish impossible. **Done 2026-12-11**; the lead's email belongs to Stage 9 |
 | 9 Notifications | 8, D5 | Routing, dedupe and retry tests pass; no real email sent. **Done 2026-12-11**; D5 still decides whether clients get an email |
 | 10 Quality and security | 1–9 | Scenarios A–G pass; no open critical or high findings. **Done 2026-12-11**, apart from making the repository private (D1), which is the founder's |
-| 11 Deployment preparation only | 10 | Runbook, rollback, backup and DNS documents ready. **Stop.** |
+| 11 Deployment preparation only | 10 | Runbook, rollback, backup and DNS documents ready. **Stop.** **Done 2026-12-12**: see the [launch guide](docs/launch/README.md). Not deployed |
 
 Tenant-isolation tests start at Stage 2 and grow with every table; they are not left to Stage 10. Stages 5 and 6 can overlap. Deliverable approvals do not need AI, so that half of Stage 8 can move earlier if Stage 7 is delayed.
 
@@ -27,7 +27,7 @@ USD per month at list prices on 2026-12-11, for about 10 active projects.
 
 | Item | Pilot | Note |
 |---|---|---|
-| Vercel Pro | 20 | Per paid seat. Hobby is understood to be non-commercial; confirm |
+| Vercel Pro | 20 | Per paid seat. Hobby is for non-commercial use only. Netlify Free is the $0 choice (ADR-038) |
 | Supabase Pro | 25 | Free tier pauses after a week idle; add about 10 for staging |
 | Resend | 0 | Free tier: 3,000 emails a month, 100 a day |
 | DeepSeek | Under 5 | 440 calls, 4k in and 1.5k out each: about 1.30 on flash at peak price, doubled for retries |

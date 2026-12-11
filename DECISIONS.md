@@ -88,6 +88,12 @@ Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR
 
 **ADR-035 — Working copies are deleted on a timetable.** *Why:* data we no longer hold cannot leak. *Trade-off:* old AI evidence and email records cannot be looked up; GitHub delivery IDs stay, so old requests cannot be replayed.
 
+**ADR-036 — Migrations grant the server's access themselves.** *Why:* [new Supabase projects no longer give it by default](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically), so on launch day background jobs would have failed while every local test passed. A test now checks it. *Trade-off:* none found; people's access is unchanged.
+
+**ADR-037 — Backups are made by hand, to the founder's own drive.** *Why:* Supabase's free plan keeps none, and this repository is public, so copies made through GitHub could be seen by anyone. Restoring works only into an empty project, so it cannot overwrite live data. *Trade-off:* up to a week of changes could be lost, and someone must remember.
+
+**ADR-038 — Netlify Free is recommended for hosting; the founder decides.** *Why:* it allows business use at no cost, and Vercel's free plan does not. *Trade-off:* it runs in the USA, and stops for the rest of the month if its allowance is used up. See [hosting](docs/launch/hosting.md).
+
 ## Repository and skill assessment (2026-12-11)
 
 | Repository | Licence | Verdict |

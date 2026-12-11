@@ -46,11 +46,11 @@ Suspension and role changes apply on the next request, because access is read fr
 
 **Known gaps:** no self-service recovery for a lost authenticator, so a super admin must reset it through Supabase; leaked-password checking is off.
 
-**Hosted project checklist:** the local file `supabase/config.jsonc` does not configure a hosted project. Before launch, set there by hand: sign-up disabled, 12-character minimum, TOTP on, the recovery email template, the site URL, only the `public` schema exposed, GraphQL off, and real email delivery. Then run the direct-API tests against it.
+**Hosted project checklist:** the local file `supabase/config.jsonc` does not configure a hosted project. Before launch, set there by hand: sign-up disabled, 12-character minimum, TOTP on, the recovery email template, the site URL, only the `public` schema exposed, GraphQL off, and real email delivery. Then run the direct-API tests against it. The full steps are in [launch day](docs/launch/launch-day.md).
 
 ## 5. Secrets
 
-Server-only, validated at startup, never logged. Production refuses to start if a required secret is missing. The Supabase secret key may be used only by invitation acceptance, the sign-in attempt limiter, webhook ingestion, the job runner, and the local-only setup script and tests. Any suspected leak means rotate first, investigate second. Committed secrets are treated as leaked even if later removed.
+Server-only, validated at startup, never logged. Production refuses to start if a required secret is missing. The Supabase secret key may be used only by invitation acceptance, the sign-in attempt limiter, webhook ingestion, the job runner, the backup and restore scripts run by hand, and the local-only setup script and tests. Any suspected leak means rotate first, investigate second. Committed secrets are treated as leaked even if later removed.
 
 ## 6. AI and privacy
 
@@ -63,7 +63,7 @@ DeepSeek's privacy policy says personal data is stored in the **People's Republi
 - The key stays on the server. Stored errors never contain prompts, answers or keys.
 - What the AI was shown is deleted after 30 days, or once its draft has been reviewed if later.
 
-Malaysia's PDPA was amended in stages during 2025, covering processor security duties, breach notification, data protection officers and cross-border transfer ([Baker McKenzie](https://insightplus.bakermckenzie.com/bm/data-technology/malaysia-personal-data-protection-amendment-act-2024-to-come-into-force), [Mayer Brown](https://www.mayerbrown.com/en/insights/publications/2025/07/from-legislative-reform-to-practical-guidance-key-amendments-to-malaysias-pdpa-and-the-launch-of-cross-border-transfer-guidelines)). **Legal review is required before production**: transfer basis for DeepSeek, Supabase, Vercel and Resend; breach thresholds; whether a DPO is needed; privacy notice. These controls are not a claim of compliance.
+Malaysia's PDPA was amended in stages during 2025, covering processor security duties, breach notification, data protection officers and cross-border transfer ([Baker McKenzie](https://insightplus.bakermckenzie.com/bm/data-technology/malaysia-personal-data-protection-amendment-act-2024-to-come-into-force), [Mayer Brown](https://www.mayerbrown.com/en/insights/publications/2025/07/from-legislative-reform-to-practical-guidance-key-amendments-to-malaysias-pdpa-and-the-launch-of-cross-border-transfer-guidelines)). **Legal review is required before production**: transfer basis for DeepSeek, Supabase, the host (Netlify is proposed) and Resend; breach thresholds; whether a DPO is needed; privacy notice. These controls are not a claim of compliance.
 
 **Retention, for legal review.** Deleted by the job runner (`tidy_up`): AI run inputs after 30 days; unprocessed GitHub events, email logs and finished jobs after 90 days. Proposed but not automatic, because they cannot be undone: audit logs after 2 years; archived clients reviewed after 2 years. Portal notices are kept.
 
