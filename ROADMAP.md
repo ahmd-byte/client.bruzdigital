@@ -14,7 +14,7 @@ One stage at a time. Each ends with the quality gates in [AGENTS.md](AGENTS.md) 
 | 7 DeepSeek, mocked | 6, D3 | Scenario C passes; invalid-output, timeout and injection tests pass. **Done 2026-12-11**; D3 still decides whether real use may start |
 | 8 Review centre and approvals | 5, 7 | Scenario D passes; duplicate publish impossible. **Done 2026-12-11**; the lead's email belongs to Stage 9 |
 | 9 Notifications | 8, D5 | Routing, dedupe and retry tests pass; no real email sent. **Done 2026-12-11**; D5 still decides whether clients get an email |
-| 10 Quality and security | 1–9 | Scenarios A–G pass; no open critical or high findings |
+| 10 Quality and security | 1–9 | Scenarios A–G pass; no open critical or high findings. **Done 2026-12-11**, apart from making the repository private (D1), which is the founder's |
 | 11 Deployment preparation only | 10 | Runbook, rollback, backup and DNS documents ready. **Stop.** |
 
 Tenant-isolation tests start at Stage 2 and grow with every table; they are not left to Stage 10. Stages 5 and 6 can overlap. Deliverable approvals do not need AI, so that half of Stage 8 can move earlier if Stage 7 is delayed.

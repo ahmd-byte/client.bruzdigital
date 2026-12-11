@@ -72,7 +72,7 @@ Purple or multicolour gradients; glow; glassmorphism; hero headings in app pages
 
 ## 7. Accessibility
 
-WCAG 2.2 AA target: semantic landmarks, labelled controls, errors linked to fields, dialog focus trapped and restored, status announced, usable at 200% zoom, meaning never by colour alone. axe in E2E **plus** a manual keyboard pass; axe alone is not enough.
+WCAG 2.2 AA target: semantic landmarks, labelled controls, errors linked to fields, dialog focus trapped and restored (or moved to the page's content if the button has gone), status announced, usable at 200% zoom, meaning never by colour alone. axe in E2E **plus** a manual keyboard pass; axe alone is not enough.
 
 ## 8. Review after each major page
 

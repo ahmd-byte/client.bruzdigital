@@ -205,4 +205,6 @@ Database triggers write the rows, so no page can forget to. `private.notify` ski
 
 ## 11. Caching and scale
 
-Authenticated pages are dynamic and never enter a shared cache. Only non-tenant data (templates, project types) may be cached. Assumed ceiling for this design: about 100 clients, 300 projects, 50 staff. First limits likely reached: job throughput from one-minute scheduling, then audit and event table growth (partition or prune).
+Authenticated pages are dynamic and never enter a shared cache. Only non-tenant data (templates, project types) may be cached. Assumed ceiling for this design: about 100 clients, 300 projects, 50 staff. First limits likely reached: job throughput from one-minute scheduling, then audit table growth (partition or prune). Client and project lists show 50 at a time.
+
+Measured on 2026-12-11 against the production build on the development computer, imitating a slow phone on 4G: client pages showed their main content in 0.6–0.7 s (target 2.5 s), with 167 KB of JavaScript. A real host adds its own delay, so measure again there.

@@ -1,6 +1,6 @@
 # Security
 
-Status: implemented and tested so far (to Stage 6): T1–T3 for identity, admin, project, update and GitHub tables, T5–T8, T14, T15, T17 pending the founder; security headers and startup checks. Everything else is design. Tests: `supabase/tests`, `tests/e2e/auth.spec.ts`.
+Status: every control below is implemented and tested locally, except where section 4 (known gaps), T17 and section 7 say otherwise. Nothing is deployed. Tests: `supabase/tests`, `tests/e2e`; `isolation.spec.ts` attacks every table, function and page it can find, so new ones are covered too.
 
 ## 1. Protecting
 
@@ -12,7 +12,7 @@ Client business information, unpublished work, staff accounts, credentials, and 
 |---|---|---|---|---|
 | T1 | Client A reads Client B's data | Critical | RLS on every table, composite tenant keys, server checks | Scenario E; pgTAP per table and role |
 | T2 | Client reads internal **columns** of a readable row | Critical | Internal data in separate tables; explicit grants | pgTAP column checks |
-| T3 | Secret key misuse bypasses RLS | Critical | One server-only module, three allowed callers | Lint rule; bundle scan |
+| T3 | Secret key misuse bypasses RLS | Critical | One server-only module, used only where section 5 allows | Lint rule; bundle scan |
 | T4 | Storage URL guessing | High | Private bucket, short signed URLs after an access check | E2E |
 | T5 | Invitation theft or replay | High | Hashed single-use token, POST to consume, expiry, revocation | Unit, E2E |
 | T6 | Admin account takeover | Critical | TOTP; `aal2` required in RLS | pgTAP with aal1 token |
@@ -42,7 +42,9 @@ Suspension and role changes apply on the next request, because access is read fr
 
 **Invitation links:** real email is not switched on, so an admin sees each new link once and passes it on. Anyone holding it can activate that account; a new link or a cancellation stops it. The local test inbox also gets a copy.
 
-**Known gaps:** no inactivity limit yet (proposed: 8 hours for staff, 7 days for clients); no self-service recovery for a lost authenticator, so a super admin must reset it through Supabase; leaked-password checking is off.
+**Inactivity:** staff are signed out 8 hours after they last opened a page, clients after 7 days. This protects an unattended computer, not stolen cookies.
+
+**Known gaps:** no self-service recovery for a lost authenticator, so a super admin must reset it through Supabase; leaked-password checking is off.
 
 **Hosted project checklist:** the local file `supabase/config.jsonc` does not configure a hosted project. Before launch, set there by hand: sign-up disabled, 12-character minimum, TOTP on, the recovery email template, the site URL, only the `public` schema exposed, GraphQL off, and real email delivery. Then run the direct-API tests against it.
 
@@ -59,11 +61,11 @@ DeepSeek's privacy policy says personal data is stored in the **People's Republi
 - Redaction removes keys, tokens, emails, phone numbers, URLs and IPs, and fails closed on suspected secrets. **Names written as ordinary words are not caught**, so commit titles and notes must not contain them.
 - Every answer is checked before it is kept: shape, cited evidence, secrets, links and contact details. Nothing is published without a person.
 - The key stays on the server. Stored errors never contain prompts, answers or keys.
-- Deleting run inputs after 30 days is not built yet; it waits for the retention decision (Stage 10).
+- What the AI was shown is deleted after 30 days, or once its draft has been reviewed if later.
 
 Malaysia's PDPA was amended in stages during 2025, covering processor security duties, breach notification, data protection officers and cross-border transfer ([Baker McKenzie](https://insightplus.bakermckenzie.com/bm/data-technology/malaysia-personal-data-protection-amendment-act-2024-to-come-into-force), [Mayer Brown](https://www.mayerbrown.com/en/insights/publications/2025/07/from-legislative-reform-to-practical-guidance-key-amendments-to-malaysias-pdpa-and-the-launch-of-cross-border-transfer-guidelines)). **Legal review is required before production**: transfer basis for DeepSeek, Supabase, Vercel and Resend; breach thresholds; whether a DPO is needed; privacy notice. These controls are not a claim of compliance.
 
-**Proposed retention, for legal review:** raw GitHub events 90 days; AI run inputs 30 days; email logs 90 days; audit logs 2 years; archived clients 2 years and then review.
+**Retention, for legal review.** Deleted by the job runner (`tidy_up`): AI run inputs after 30 days; unprocessed GitHub events, email logs and finished jobs after 90 days. Proposed but not automatic, because they cannot be undone: audit logs after 2 years; archived clients reviewed after 2 years. Portal notices are kept.
 
 ## 7. Incidents
 

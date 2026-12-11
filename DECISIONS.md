@@ -84,6 +84,10 @@ Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR
 
 **ADR-033 — Triggers write notifications.** *Why:* every path that changes something is covered, and the notice commits with the change or not at all. *Trade-off:* the logic is in SQL.
 
+**ADR-034 — Inactivity is judged by a cookie in our own proxy.** *Why:* Supabase's own limit may need a paid plan, and the proxy already sees every page. It is renewed only when a page is opened, because renewing it after a form makes Next.js reload the page and lose the form's answer. *Trade-off:* someone holding copied cookies could forge it.
+
+**ADR-035 — Working copies are deleted on a timetable.** *Why:* data we no longer hold cannot leak. *Trade-off:* old AI evidence and email records cannot be looked up; GitHub delivery IDs stay, so old requests cannot be replayed.
+
 ## Repository and skill assessment (2026-12-11)
 
 | Repository | Licence | Verdict |

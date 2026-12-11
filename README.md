@@ -2,7 +2,7 @@
 
 A private workspace where Bruz Digital's clients see progress and approve work.
 
-**Status: Stage 9, notifications (test inbox only; no real email or DeepSeek request has ever been sent). Quality and security checks come in Stage 10. Not deployed; production deployment is locked.**
+**Status: Stage 10, quality and security checks (no real email or DeepSeek request has ever been sent). Deployment preparation comes in Stage 11. Not deployed; production deployment is locked.**
 
 ## Documents
 
