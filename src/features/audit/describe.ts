@@ -54,6 +54,12 @@ export function describe(
       ].filter(Boolean);
       return `Changed ${subject} in ${project}: ${parts.join(", ")}`;
     }
+    case "project_repositories.insert":
+      return `Connected ${String(details.full_name?.to)} to ${project}`;
+    case "project_repositories.delete":
+      return `Disconnected ${String(details.full_name?.from)} from ${project}`;
+    case "project_repositories.update":
+      return `Changed the watched branches of a repository on ${project}`;
     case "progress_updates.insert":
       return `Published the update “${subject}” for ${project}`;
     case "progress_updates.update":

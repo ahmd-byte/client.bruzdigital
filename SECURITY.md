@@ -1,6 +1,6 @@
 # Security
 
-Status: implemented and tested so far (to Stage 5): T1–T3 for identity, admin, project and update tables, T5–T7, T14, T15, T17 pending the founder; security headers and startup checks. Everything else is design. Tests: `supabase/tests`, `tests/e2e/auth.spec.ts`.
+Status: implemented and tested so far (to Stage 6): T1–T3 for identity, admin, project, update and GitHub tables, T5–T8, T14, T15, T17 pending the founder; security headers and startup checks. Everything else is design. Tests: `supabase/tests`, `tests/e2e/auth.spec.ts`.
 
 ## 1. Protecting
 
@@ -17,7 +17,7 @@ Client business information, unpublished work, staff accounts, credentials, and 
 | T5 | Invitation theft or replay | High | Hashed single-use token, POST to consume, expiry, revocation | Unit, E2E |
 | T6 | Admin account takeover | Critical | TOTP; `aal2` required in RLS | pgTAP with aal1 token |
 | T7 | Suspended user keeps a valid token | High | Live status check, not JWT claims | pgTAP |
-| T8 | Forged or replayed webhook | High | HMAC on raw body, unique delivery ID | Integration |
+| T8 | Forged or replayed webhook | High | HMAC on raw body; unique delivery ID **and** body hash, because the ID is not signed; repository pinned by GitHub's number, because names can be taken over | Integration |
 | T9 | Prompt injection through commits or issues | High | No model tools, delimited data, schema, human publishing | Adversarial fixtures |
 | T10 | Confidential data sent to AI provider | High | Opt-in per project, minimised and redacted evidence | Redaction unit tests |
 | T11 | XSS from stored or AI text | High | Rendered as text; no raw HTML; CSP with nonce | E2E |

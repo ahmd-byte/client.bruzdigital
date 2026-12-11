@@ -34,7 +34,6 @@ Checked against npm on 2026-12-11. Installed versions are pinned in `package.jso
 | @supabase/supabase-js / ssr | 2.120 / 0.12 | Publishable and secret keys; `getClaims()` on the server |
 | supabase (CLI) | 3.6 | Local stack needs Docker on Windows |
 | zod | 4.6 | |
-| octokit, @octokit/webhooks | 5.0, 14.4 | |
 | react-email | 6.11 | Replaces `@react-email/components`, now deprecated |
 | resend | 6.43 | Behind the email interface |
 | vitest / playwright / @axe-core/playwright | 5.1 / 1.66 / 4.14 | |
@@ -150,7 +149,7 @@ Project lead or super admin may make the rest. Archiving is a separate flag, sup
 
 ## 7. Background jobs
 
-`processing_jobs` in Postgres; workers claim with `FOR UPDATE SKIP LOCKED` and a lease. Failures retry with exponential backoff and jitter, up to 5 attempts, then *dead* with an admin alert. `POST /api/jobs/run` is protected by `JOB_RUNNER_SECRET`. Locally it is called by a script; in production the scheduler is Supabase Cron (`pg_cron`), avoiding Vercel Cron, which is once-daily on Hobby and now labelled legacy.
+`processing_jobs` in Postgres; workers claim with `FOR UPDATE SKIP LOCKED` and a lease. Failures retry with exponential backoff and jitter, up to 5 attempts, then *dead*, shown under Integrations (email alert: Stage 9). `POST /api/jobs/run` is protected by `JOB_RUNNER_SECRET`. Locally it is called by `npm run jobs`; in production the scheduler is Supabase Cron (`pg_cron`), avoiding Vercel Cron, which is once-daily on Hobby and now labelled legacy.
 
 Jobs: `github.process`, `ai.draft`, `email.send`, `milestone.overdue_scan`, `summary.daily`, `summary.weekly`.
 
@@ -158,12 +157,14 @@ Jobs: `github.process`, `ai.draft`, `email.send`, `milestone.overdue_scan`, `sum
 
 1. Verify HMAC-SHA256 over the **raw body** in constant time; cap body size.
 2. Accept only allow-listed event types and connected, monitored repositories and branches.
-3. Insert by `X-GitHub-Delivery` (duplicate = 200, no work), queue a job, return 202 well inside GitHub's 10-second limit.
+3. Insert once per `X-GitHub-Delivery` and per body (duplicate = 200, no work), queue a job, return 202 well inside GitHub's 10-second limit. GitHub does not retry failed deliveries; redeliver those by hand from the App's settings.
 4. Store only what is needed: commit subject lines, PR and issue titles, state, timestamps. No diffs, file contents, author emails or URLs.
 
 A commit or merged PR is evidence of activity, never of completion or deployment.
 
-*Permission note:* push events are expected to need Contents read, which technically allows reading source. The app will never mint a token with it: webhook payloads are enough. Confirm at Stage 6.
+*Permission note:* push events are expected to need Contents read, which technically allows reading source. The app never mints a token: webhook payloads are enough. *Confirmed at Stage 6:* read access to Contents, Issues, Pull requests and Deployments. Make the App private, installable only on our own account.
+
+The job redacts each line, withholds any that may hold a secret, saves it to `github_activity` (staff only), and empties the stored event. A repository serves one project. Nothing is taken for suspended clients or archived projects, and what arrives meanwhile is not recovered.
 
 ## 9. AI
 

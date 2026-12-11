@@ -64,7 +64,7 @@ select is_empty(
        'create_client', 'update_business_profile', 'progress', 'my_role', 'editable',
        'project_team', 'assignable_staff', 'create_project', 'set_project_archived',
        'set_project_member', 'plan_version', 'save_milestones', 'save_template',
-       'author_name') $$,
+       'author_name', 'retry_job') $$,
   'signed-in people can call only the listed functions');
 select is_empty(
   $$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace

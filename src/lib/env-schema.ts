@@ -53,7 +53,8 @@ const schema = z
       }
     }
 
-    if (env.GITHUB_APP_ID || env.GITHUB_APP_PRIVATE_KEY || env.GITHUB_WEBHOOK_SECRET) {
+    // Receiving events needs only the webhook secret.
+    if (env.GITHUB_APP_ID || env.GITHUB_APP_PRIVATE_KEY) {
       need(
         ["GITHUB_APP_ID", "GITHUB_APP_PRIVATE_KEY", "GITHUB_WEBHOOK_SECRET"],
         "set all GitHub App values, or none",
@@ -67,8 +68,9 @@ const schema = z
       need(["RESEND_API_KEY", "EMAIL_FROM_ADDRESS"], "required when email delivery is enabled");
     }
 
-    if (env.JOB_RUNNER_SECRET && env.JOB_RUNNER_SECRET.length < 32) {
-      reject("JOB_RUNNER_SECRET", "must be at least 32 characters");
+    for (const key of ["JOB_RUNNER_SECRET", "GITHUB_WEBHOOK_SECRET"] as const) {
+      const value = env[key];
+      if (value && value.length < 32) reject(key, "must be at least 32 characters");
     }
   });
 

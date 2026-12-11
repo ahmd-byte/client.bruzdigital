@@ -95,3 +95,5 @@ From Stage 3: admin and business profile screens were checked at all three width
 From Stage 4: project, milestone, task and template screens were checked at all three widths. **Open:** the milestone editor is long on phones, and milestones are reordered with buttons rather than dragging.
 
 From Stage 5: client workspace and staff update screens were checked at all three widths with no open issues. The phone bar shows Overview, Projects, Updates and More until approvals and notifications exist.
+
+From Stage 6: the GitHub tab and integrations page were checked at all three widths with no open issues.

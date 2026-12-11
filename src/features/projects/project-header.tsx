@@ -16,7 +16,7 @@ export function ProjectHeader({
   current,
 }: {
   project: Project;
-  current: "overview" | "tasks" | "updates";
+  current: "overview" | "tasks" | "updates" | "github";
 }) {
   const { id, name, status, editable, archived_at, my_role } = project;
   const base = `/admin/projects/${id}`;
@@ -24,6 +24,7 @@ export function ProjectHeader({
     { key: "overview", label: "Overview", href: base },
     { key: "tasks", label: "Tasks", href: `${base}/tasks` },
     { key: "updates", label: "Updates", href: `${base}/updates` },
+    { key: "github", label: "GitHub", href: `${base}/github` },
   ];
   return (
     <header className="mb-6">

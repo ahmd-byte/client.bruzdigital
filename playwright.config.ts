@@ -1,5 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
+import { testSecrets } from "./tests/e2e/secrets";
+
 const port = 3100;
 
 export default defineConfig({
@@ -21,7 +23,11 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npm run start -- -p ${port}`,
     url: `http://localhost:${port}`,
-    env: { APP_ENV: "test" },
+    env: {
+      APP_ENV: "test",
+      GITHUB_WEBHOOK_SECRET: testSecrets.webhook,
+      JOB_RUNNER_SECRET: testSecrets.jobs,
+    },
     reuseExistingServer: false,
     timeout: 240_000,
   },

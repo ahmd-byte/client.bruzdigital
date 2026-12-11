@@ -64,6 +64,10 @@ Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR
 
 **ADR-023 — Published updates can be corrected or taken back, never deleted.** *Why:* mistakes happen, and clients rely on these words. Every change is audited. *Trade-off:* the client is not told that an update changed.
 
+**ADR-024 — No Octokit.** *Why:* we only receive webhooks; checking a signature takes a few lines of Node's own crypto, and the app never calls GitHub. *Trade-off:* revisit if we ever need GitHub's API.
+
+**ADR-025 — Suspected secrets are withheld whole.** *Why:* a missed key is worse than a lost line. *Trade-off:* an innocent line is sometimes hidden.
+
 ## Repository and skill assessment (2026-12-11)
 
 | Repository | Licence | Verdict |

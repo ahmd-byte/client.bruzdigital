@@ -2,7 +2,7 @@
 
 A private workspace where Bruz Digital's clients see progress and approve work.
 
-**Status: Stage 5, client workspace and written progress updates. GitHub arrives in Stage 6. Not deployed; production deployment is locked.**
+**Status: Stage 6, GitHub activity (made-up events only). AI drafts arrive in Stage 7. Not deployed; production deployment is locked.**
 
 ## Documents
 
@@ -30,6 +30,9 @@ After pulling new changes, run `npx supabase migration up` to update the databas
 | `npm run check` | Types, lint, formatting, unit tests |
 | `npm run test:e2e` | Builds, then runs browser and accessibility tests |
 | `npm run db:test` | Database access tests |
+| `npm run jobs` | Runs waiting background jobs on the running local portal |
+| `npm run github:demo -- owner/name` | Sends made-up GitHub activity to the running local portal |
+| `npm run db:env` | Fills in any missing local settings |
 | `npm run db:stop` | Stops the local database, keeping its data |
 | `npm run format` | Fixes formatting |
 

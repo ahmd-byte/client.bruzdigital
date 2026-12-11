@@ -7,6 +7,7 @@ import {
   House,
   LayoutTemplate,
   Newspaper,
+  Plug,
   ScrollText,
   Users,
 } from "lucide-react";
@@ -23,6 +24,7 @@ const superAdminItems: NavItem[] = [
   { label: "Clients", href: "/admin/clients", icon: Building2 },
   { label: "Team", href: "/admin/team", icon: Users },
   { label: "Templates", href: "/admin/templates", icon: LayoutTemplate },
+  { label: "Integrations", href: "/admin/integrations", icon: Plug },
   { label: "Audit log", href: "/admin/audit", icon: ScrollText },
 ];
 const clientItems: NavItem[] = [
