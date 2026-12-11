@@ -208,5 +208,19 @@ select is(take_rate_limit('t', 2, 60), false, 'third is refused');
 update private.rate_limits set window_started_at = now() - interval '61 seconds' where key = 't';
 select is(take_rate_limit('t', 2, 60), true, 'allowed again after the window');
 
+-- The server must not rely on Supabase's defaults, which differ between projects.
+reset role;
+select is_empty(
+  $$ select c.relname from pg_class c
+     where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
+       and c.relname <> 'audit_logs'
+       and exists (select 1 from unnest(array['select', 'insert', 'update', 'delete']) p (name)
+         where not has_table_privilege('service_role', c.oid, p.name)) $$,
+  'the server can use every table');
+select ok(not has_table_privilege('service_role', 'public.audit_logs', 'insert')
+  and not has_table_privilege('service_role', 'public.audit_logs', 'update')
+  and not has_table_privilege('service_role', 'public.audit_logs', 'delete'),
+  'but cannot alter the audit log');
+
 select * from finish();
 rollback;
