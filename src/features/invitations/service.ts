@@ -1,7 +1,13 @@
 import "server-only";
 import { z } from "zod";
+import { requireSuperAdmin } from "@/features/auth/session";
+import { refusal } from "@/lib/db-error";
+import { sendEmail } from "@/lib/email";
+import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { hashToken } from "@/lib/tokens";
+import { createClient } from "@/lib/supabase/server";
+import { createToken, hashToken } from "@/lib/tokens";
+import { invitationEmail } from "./email";
 
 const invitationSchema = z
   .object({
@@ -22,7 +28,9 @@ export async function findInvitation(token: string) {
   return invitationSchema.parse(data);
 }
 
-type Result = { ok: true; email: string } | { ok: false; reason: "invalid" | "weak-password" };
+type Result =
+  | { ok: true; email: string; kind: "client" | "staff" }
+  | { ok: false; reason: "invalid" | "weak-password" };
 
 export async function acceptInvitation(input: {
   token: string;
@@ -56,5 +64,106 @@ export async function acceptInvitation(input: {
     if (accepted.error) throw new Error(`Could not accept invitation: ${accepted.error.code}`);
     return { ok: false, reason: "invalid" };
   }
-  return { ok: true, email };
+  return { ok: true, email, kind: invitation.kind };
+}
+
+export type Sent = { link: string; error?: undefined } | { error: string; link?: undefined };
+
+/** Emails the link and returns it, so it can also be passed on by hand. */
+export async function deliver(
+  token: string,
+  to: { email: string; fullName: string; organisation: string | null },
+): Promise<Sent> {
+  const link = new URL(`/invite/${token}`, env().NEXT_PUBLIC_APP_URL).href;
+  await sendEmail(invitationEmail({ ...to, to: to.email, link }));
+  return { link };
+}
+
+const openSchema = z.object({
+  id: z.string(),
+  kind: z.enum(["client", "staff"]),
+  email: z.string(),
+  full_name: z.string(),
+  organisation_id: z.string().nullable(),
+  can_approve: z.boolean(),
+  staff_role: z.enum(["super_admin", "staff"]).nullable(),
+  job_title: z.string().nullable(),
+  expires_at: z.string(),
+  client_organisations: z.object({ name: z.string() }).nullable(),
+});
+export type OpenInvitation = z.infer<typeof openSchema>;
+
+/** Not yet accepted or cancelled. Includes expired ones, which can be sent again. */
+export async function listOpenInvitations(
+  filter: { id?: string; kind?: "client" | "staff"; organisationId?: string } = {},
+) {
+  await requireSuperAdmin();
+  const supabase = await createClient();
+  let query = supabase
+    .from("invitations")
+    .select(
+      "id, kind, email, full_name, organisation_id, can_approve, staff_role, job_title, expires_at, client_organisations(name)",
+    )
+    .is("accepted_at", null)
+    .is("revoked_at", null)
+    .order("created_at", { ascending: false });
+  if (filter.id) query = query.eq("id", filter.id);
+  if (filter.kind) query = query.eq("kind", filter.kind);
+  if (filter.organisationId) query = query.eq("organisation_id", filter.organisationId);
+  const { data, error } = await query;
+  if (error) throw new Error(`Could not load invitations: ${error.code}`);
+  return z.array(openSchema).parse(data);
+}
+
+export async function invite(
+  person: { email: string; fullName: string } & (
+    | { kind: "client"; organisationId: string; organisation: string; canApprove: boolean }
+    | { kind: "staff"; role: "super_admin" | "staff"; jobTitle: string | null }
+  ),
+): Promise<Sent> {
+  await requireSuperAdmin();
+  const token = createToken();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_invitation", {
+    p_kind: person.kind,
+    p_email: person.email,
+    p_full_name: person.fullName,
+    p_token_hash: hashToken(token),
+    ...(person.kind === "client"
+      ? { p_organisation_id: person.organisationId, p_can_approve: person.canApprove }
+      : { p_staff_role: person.role, p_job_title: person.jobTitle }),
+  });
+  const refused = refusal(error);
+  if (refused) return { error: refused };
+  return deliver(token, {
+    ...person,
+    organisation: person.kind === "client" ? person.organisation : null,
+  });
+}
+
+const gone = "That invitation has already been used or cancelled.";
+
+/** Makes a new link. The old one stops working. */
+export async function resendInvitation(id: string): Promise<Sent> {
+  const [old] = await listOpenInvitations({ id });
+  if (!old) return { error: gone };
+  const person = { email: old.email, fullName: old.full_name };
+  if (old.kind === "staff" && old.staff_role) {
+    return invite({ ...person, kind: "staff", role: old.staff_role, jobTitle: old.job_title });
+  }
+  if (!old.organisation_id) return { error: gone };
+  return invite({
+    ...person,
+    kind: "client",
+    organisationId: old.organisation_id,
+    organisation: old.client_organisations?.name ?? "your company",
+    canApprove: old.can_approve,
+  });
+}
+
+export async function cancelInvitation(id: string): Promise<string | undefined> {
+  await requireSuperAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("revoke_invitation", { p_id: id });
+  return refusal(error) ?? (data === true ? undefined : gone);
 }

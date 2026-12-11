@@ -2,7 +2,7 @@
 
 A private workspace where Bruz Digital's clients see progress and approve work.
 
-**Status: Stage 2, database and sign-in. Workspaces are empty until Stage 3. Not deployed; production deployment is locked.**
+**Status: Stage 3, client and team management. Projects arrive in Stage 4. Not deployed; production deployment is locked.**
 
 ## Documents
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { InputField } from "@/components/ui/field";
 import {
@@ -13,15 +14,6 @@ import {
   startMfa,
   verifyMfa,
 } from "./actions";
-
-function Alert({ children }: { children?: string }) {
-  if (!children) return null;
-  return (
-    <p role="alert" className="rounded-control bg-danger-tint p-3 text-danger">
-      {children}
-    </p>
-  );
-}
 
 const link = "font-medium text-brand underline underline-offset-4";
 

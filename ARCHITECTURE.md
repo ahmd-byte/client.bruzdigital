@@ -184,7 +184,7 @@ Spending is reserved against `AI_DAILY_BUDGET_USD` before each call. There is no
 
 ## 10. Notifications
 
-A domain event writes rows in the same transaction. Clients get `notifications` only. Staff get `notifications` plus an `email_deliveries` row. Client email is limited to invitation, recovery and security, sent by Auth or the invitation service. Emails carry a short line and a portal link. The local adapter only logs.
+A domain event writes rows in the same transaction. Clients get `notifications` only. Staff get `notifications` plus an `email_deliveries` row. Client email is limited to invitation, recovery and security, sent by Auth or the invitation service. Emails carry a short line and a portal link. Until Stage 9 nothing is delivered: invitations go to the local mail catcher only, and links are never logged.
 
 | Event | Recipients |
 |---|---|

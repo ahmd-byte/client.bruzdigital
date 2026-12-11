@@ -57,7 +57,8 @@ select is_empty(
 select is_empty(
   $$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
-     and p.proname not in ('my_access', 'create_invitation', 'revoke_invitation') $$,
+     and p.proname not in ('my_access', 'create_invitation', 'revoke_invitation',
+       'create_client', 'update_business_profile') $$,
   'signed-in people can call only the listed functions');
 select is_empty(
   $$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace

@@ -56,6 +56,8 @@ Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR
 
 **ADR-019 — Next.js may not edit AGENTS.md.** Its dev server adds agent instructions by default; switched off in `next.config.ts`. *Trade-off:* upgrade reminders must be checked by hand.
 
+**ADR-020 — Invitation links are shown to the admin.** *Why:* free, and works before email is connected. *Trade-off:* the admin must send the link safely. Revisit in Stage 9.
+
 ## Repository and skill assessment (2026-12-11)
 
 | Repository | Licence | Verdict |

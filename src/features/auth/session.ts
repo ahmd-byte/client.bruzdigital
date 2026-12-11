@@ -25,6 +25,13 @@ export async function requireStaff() {
   return access;
 }
 
+/** Call in every page and action for running the company: clients, team, audit. */
+export async function requireSuperAdmin() {
+  const access = await requireStaff();
+  if (access.role !== "super_admin") redirect("/admin");
+  return access;
+}
+
 /** Call in every client page and action. */
 export async function requireClient() {
   const access = await getAccess();

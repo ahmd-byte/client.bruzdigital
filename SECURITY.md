@@ -1,6 +1,6 @@
 # Security
 
-Status: implemented and tested so far: T1–T3 for identity tables, T5–T7, T14, T15, T17 pending the founder; security headers and startup checks. Everything else is design. Tests: `supabase/tests`, `tests/e2e/auth.spec.ts`.
+Status: implemented and tested so far (to Stage 3): T1–T3 for identity and admin tables, T5–T7, T14, T15, T17 pending the founder; security headers and startup checks. Everything else is design. Tests: `supabase/tests`, `tests/e2e/auth.spec.ts`.
 
 ## 1. Protecting
 
@@ -37,6 +37,8 @@ The role matrix is in [PRD.md](PRD.md) §4. Deny by default: RLS is enabled in t
 HTTP-only, SameSite=Lax cookies, Secure when the address is https. Identity is verified on the server on every request. The proxy is never the only check.
 
 Suspension and role changes apply on the next request, because access is read from tables. A password reset ends other sessions, but a token already issued stays valid for up to an hour. All staff need a second factor (`aal2`), enforced in the database. Changing a password needs an emailed link from the last 15 minutes.
+
+**Invitation links:** real email is not connected, so an admin sees each new link once and passes it on. Anyone holding it can activate that account; a new link or a cancellation stops it. The local test inbox also gets a copy.
 
 **Known gaps:** no inactivity limit yet (proposed: 8 hours for staff, 7 days for clients); no self-service recovery for a lost authenticator, so a super admin must reset it through Supabase; leaked-password checking is off.
 

@@ -2,19 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { acceptInvitation } from "@/features/invitations/service";
+import { invalid, kept, type FormState } from "@/lib/forms";
 import { allowAttempt, clientIp } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { recoveredRecently } from "./access";
-import {
-  acceptSchema,
-  codeSchema,
-  emailSchema,
-  invalid,
-  kept,
-  passwordSchema,
-  signInSchema,
-  type FormState,
-} from "./schemas";
+import { acceptSchema, codeSchema, emailSchema, passwordSchema, signInSchema } from "./schemas";
 import { getAccess, getAuthenticator, getClaims } from "./session";
 
 const QUARTER_HOUR = 15 * 60;
@@ -159,5 +151,6 @@ export async function accept(_: FormState, form: FormData): Promise<FormState> {
     email: result.email,
     password: input.data.password,
   });
-  redirect(error ? "/sign-in" : "/");
+  if (error) redirect("/sign-in");
+  redirect(result.kind === "client" ? "/client/profile?welcome=1" : "/");
 }

@@ -1,18 +1,35 @@
 "use client";
 
-import { House } from "lucide-react";
+import { BriefcaseBusiness, Building2, House, ScrollText, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { AdminShell, ClientShell, type NavItem } from "./shell";
 
 // Only pages that exist are listed. Each stage adds its own.
-const adminItems: NavItem[] = [{ label: "Overview", href: "/admin", icon: House }];
-const clientItems: NavItem[] = [{ label: "Overview", href: "/client", icon: House, primary: true }];
+const staffItems: NavItem[] = [{ label: "Overview", href: "/admin", icon: House }];
+const superAdminItems: NavItem[] = [
+  ...staffItems,
+  { label: "Clients", href: "/admin/clients", icon: Building2 },
+  { label: "Team", href: "/admin/team", icon: Users },
+  { label: "Audit log", href: "/admin/audit", icon: ScrollText },
+];
+const clientItems: NavItem[] = [
+  { label: "Overview", href: "/client", icon: House, primary: true },
+  { label: "Business profile", href: "/client/profile", icon: BriefcaseBusiness },
+];
+
+/** The section a page belongs to: /admin/clients/123 is part of Clients. */
+function useCurrent(items: NavItem[]) {
+  const path = usePathname();
+  const within = items.filter(({ href }) => path === href || path.startsWith(`${href}/`));
+  return within.reduce((best, { href }) => (href.length > best.length ? href : best), "");
+}
 
 type FrameProps = { account: React.ReactNode; children: React.ReactNode };
 
-export function AdminFrame(props: FrameProps) {
+export function AdminFrame({ superAdmin, ...props }: FrameProps & { superAdmin: boolean }) {
+  const items = superAdmin ? superAdminItems : staffItems;
   return (
-    <AdminShell items={adminItems} currentHref={usePathname()} workspaceName="Admin" {...props} />
+    <AdminShell items={items} currentHref={useCurrent(items)} workspaceName="Admin" {...props} />
   );
 }
 
@@ -20,7 +37,7 @@ export function ClientFrame({ organisation, ...props }: FrameProps & { organisat
   return (
     <ClientShell
       items={clientItems}
-      currentHref={usePathname()}
+      currentHref={useCurrent(clientItems)}
       workspaceName={organisation}
       {...props}
     />

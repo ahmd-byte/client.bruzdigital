@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { landingPath, recoveredRecently, type Access } from "@/features/auth/access";
-import { invalid, passwordSchema, signInSchema } from "@/features/auth/schemas";
+import { passwordSchema, signInSchema } from "@/features/auth/schemas";
+import { invalid } from "@/lib/forms";
 import { createToken, hashToken } from "@/lib/tokens";
 
 const staff = { kind: "staff", name: "S", role: "staff", active: true, mfa: true } as const;

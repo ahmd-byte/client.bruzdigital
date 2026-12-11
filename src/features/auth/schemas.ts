@@ -1,10 +1,5 @@
 import { z } from "zod";
-
-const email = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .pipe(z.email("Enter a full email address, like name@company.com."));
+import { emailField, requiredText } from "@/lib/forms";
 
 const newPassword = z
   .string()
@@ -13,10 +8,10 @@ const newPassword = z
   .refine((value) => new TextEncoder().encode(value).length <= 72, "Use 72 characters or fewer.");
 
 export const signInSchema = z.object({
-  email,
+  email: emailField,
   password: z.string().min(1, "Enter your password."),
 });
-export const emailSchema = z.object({ email });
+export const emailSchema = z.object({ email: emailField });
 export const passwordSchema = z.object({ password: newPassword });
 export const codeSchema = z.object({
   code: z
@@ -26,29 +21,6 @@ export const codeSchema = z.object({
 });
 export const acceptSchema = z.object({
   token: z.string().min(1).max(100),
-  fullName: z.string().trim().min(1, "Enter your name.").max(120, "Use 120 characters or fewer."),
+  fullName: requiredText(120, "Enter your name."),
   password: newPassword,
 });
-
-export type FormState = {
-  error?: string;
-  notice?: string;
-  fields?: Record<string, string | undefined>;
-  values?: Record<string, string>;
-};
-
-/** Turns a Zod error into messages per field, keeping non-secret values so nothing is retyped. */
-export function invalid(error: z.ZodError, form: FormData): FormState {
-  const fields: Record<string, string> = {};
-  for (const issue of error.issues) fields[String(issue.path[0])] ??= issue.message;
-  return { fields, values: kept(form) };
-}
-
-export function kept(form: FormData) {
-  const values: Record<string, string> = {};
-  for (const name of ["email", "fullName"]) {
-    const value = form.get(name);
-    if (typeof value === "string") values[name] = value;
-  }
-  return values;
-}

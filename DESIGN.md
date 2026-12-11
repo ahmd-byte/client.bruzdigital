@@ -89,3 +89,5 @@ From the Stage 1 review at 360, 768 and 1280 px:
 - Screen-reader testing by hand has not been done.
 
 From Stage 2: sign-in, invitation and two-step pages were checked at all three widths with no open issues.
+
+From Stage 3: admin and business profile screens were checked at all three widths. **Open:** the client list has no paging, so revisit past about 100 clients.
