@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
+// Tells browsers to use only https, for a year. Never sent from a computer at http://localhost.
+const https = (process.env.NEXT_PUBLIC_APP_URL ?? "").startsWith("https://");
+
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
@@ -20,6 +23,7 @@ const config: NextConfig = {
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+        ...(https ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
         { key: "X-Robots-Tag", value: "noindex, nofollow" },
       ],
     },

@@ -1,0 +1,11 @@
+# Settings for Netlify, if it is chosen (docs/launch/hosting.md). Does nothing until someone
+# connects this repository to a Netlify account, which needs the founder's approval.
+# Secrets never go here.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NPM_FLAGS = "--ignore-scripts"

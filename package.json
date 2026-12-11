@@ -22,6 +22,9 @@
     "db:env": "node scripts/local-env.mjs",
     "demo": "node scripts/demo.mjs",
     "admin:invite": "node scripts/invite-admin.mjs",
+    "backup": "node scripts/backup.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "restore": "node scripts/restore.mjs",
     "jobs": "node scripts/run-jobs.mjs",
     "github:demo": "node scripts/github-demo.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
