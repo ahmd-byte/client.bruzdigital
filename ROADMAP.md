@@ -21,6 +21,8 @@ Tenant-isolation tests start at Stage 2 and grow with every table; they are not 
 
 ## Running cost estimate (nothing purchased)
 
+**Current decision: free tiers only (ADR-016).** The table below is what the paid setup would cost if that changes.
+
 USD per month at list prices on 2026-12-11, for about 10 active projects.
 
 | Item | Pilot | Note |

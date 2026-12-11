@@ -48,6 +48,8 @@ Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR
 
 **ADR-015 — Radix primitives with our own styling instead of the shadcn CLI.** shadcn components are copied-in Radix wrappers; ours follow the same pattern without its default look. *Trade-off:* each new component is added by hand.
 
+**ADR-016 — Free tiers only.** *Founder decision, 2026-12-11.* Use Supabase (local now, Free plan later), Resend Free, and no paid service. AI stays off; updates are written by hand until the founder approves paid use. *Alternative considered:* Google Sheets as the database, rejected because it cannot isolate clients, has no transactions and has no sign-in. *Trade-off:* Supabase Free pauses after a week idle and has no daily backups, so a free backup is required before launch. Hosting is undecided: Vercel Hobby is understood to be non-commercial.
+
 ## Repository and skill assessment (2026-12-11)
 
 | Repository | Licence | Verdict |
