@@ -44,6 +44,8 @@ Turquoise and orange fills are below the 3:1 non-text minimum on white, so they 
 - Focus: 2 px brand outline with 2 px offset, always visible.
 - Icons: Lucide, 16 or 20 px, beside a label or with an accessible name.
 
+**Client pages are softer** than admin pages, as the founder chose on 2026-12-12 (ADR-039). Content sits in white panels: 20 px radius, faint shadow, no border, never one inside another. Page titles are 34 px (24 on phones), buttons are pills, inputs have a 12 px radius, and list rows and projects are tapped whole, with a chevron instead of an underline. Links inside sentences keep their underline. The pieces are in `src/components/shared/client-look.tsx`. Sign-in and admin pages keep the rules above.
+
 ## 4. Layout
 
 Breakpoints: 640, 1024, 1280. Client content up to 880 px; admin full width. Client mobile uses a bottom bar (Overview, Projects, Approvals, Notifications, More); admin mobile uses a drawer. Tables become lists under 640 px. Touch targets at least 44 px on client pages.
@@ -82,7 +84,6 @@ Screenshots at 360, 768 and 1280 → critique → keyboard and axe → fix → l
 
 From the Stage 1 review at 360, 768 and 1280 px:
 
-- **Stage 5:** "Done / Now / Next" does not line up with the dots on the rail above it. Align them or add labels to the dots.
 - **Stage 5:** the phone "More" menu opens mid-screen; a sheet rising from the bar would be closer to the thumb.
 - Hanken Grotesk is in use; the planned comparison with a second typeface was not done.
 - The official logo is needed. A text wordmark and a placeholder icon stand in.

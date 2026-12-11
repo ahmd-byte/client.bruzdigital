@@ -94,6 +94,8 @@ Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR
 
 **ADR-038 — Netlify Free is recommended for hosting; the founder decides.** *Why:* it allows business use at no cost, and Vercel's free plan does not. *Trade-off:* it runs in the USA, and stops for the rest of the month if its allowance is used up. See [hosting](docs/launch/hosting.md).
 
+**ADR-039 — Client pages look softer than admin pages.** *Why:* the founder wanted a more Apple-like feel, and clients visit briefly while staff work in the portal all day. *Trade-off:* two looks to keep up; they share colours, type and components, and differ in a few values set in one place.
+
 ## Repository and skill assessment (2026-12-11)
 
 | Repository | Licence | Verdict |
