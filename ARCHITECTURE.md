@@ -60,7 +60,7 @@ Call direction: **page or action → service → query**. A service checks permi
 
 - Supabase Auth with email and password. Public sign-up disabled.
 - Permission facts live in tables, **not in JWT claims**, so suspension and role changes apply on the next request instead of at token expiry.
-- RLS helpers live in a non-exposed `private` schema as `security definer` functions with an empty `search_path`: `is_staff()` and `is_super_admin()` (both require `aal2`), `my_organisation_id()` (requires an active member and an active organisation), and from Stage 4 `project_role(project_id)`.
+- RLS helpers live in a non-exposed `private` schema as `security definer` functions with an empty `search_path`: `is_staff()` and `is_super_admin()` (both require `aal2`), `my_organisation_id()` (requires an active member and an active organisation), `project_role(project_id)`, `can_see_project(project_id)` and `can_edit_project(project_id)` (lead or super admin, and nothing archived).
 - Server actions use the **user's** session, so RLS applies. The secret key is confined to the callers in SECURITY §5.
 
 **RLS filters rows, not columns.** Since the publishable key is public, a client can query any readable row in full. Internal data therefore lives in separate staff-only tables (`client_internal_notes`, `project_repositories`, `tasks`), and clients get team members through a function returning name, title and avatar only.
@@ -108,7 +108,7 @@ Changes from the brief's list: `staff_roles` became `staff_members`; `approval_r
 | client_organisations | status check; no internal fields |
 | client_memberships | one organisation per account; `can_approve`; status |
 | invitations | unique token hash; expires, accepted, revoked timestamps; target organisation or staff role |
-| projects | `organisation_id`; status; `external_ai_enabled` default **false**; unique (id, organisation_id) |
+| projects | `organisation_id`; status; unique (id, organisation_id); fully client-readable, so no internal columns. Stage 7 adds `external_ai_enabled`, default **false** |
 | project_members | unique (project, staff); role lead or member; **partial unique index: one lead per project** |
 | milestones | weight and completion 0–100; display order; `client_visible`; status |
 | tasks | staff only |
@@ -122,13 +122,13 @@ Changes from the brief's list: `staff_roles` became `staff_members`; `approval_r
 | processing_jobs | unique `idempotency_key`; attempts, `run_after`, `locked_until` |
 | audit_logs | append-only; update and delete revoked |
 
-**Conventions:** UUID keys, `timestamptz` in UTC, `created_at`/`updated_at`, text status with check constraints, every foreign key indexed, `archived_at` instead of deletion.
+**Conventions:** UUID keys, `timestamptz` in UTC, `created_at`/`updated_at`, text status with check constraints, every foreign key indexed, `archived_at` instead of deletion. Exceptions that are really deleted: templates, project types, tasks, and milestones with no tasks (audited).
 
 **Tenant integrity:** every client-visible table carries `organisation_id` with a composite foreign key `(project_id, organisation_id)`. A row cannot point at another tenant's project even if application code is wrong.
 
 ## 6. Business rules
 
-**Progress** = `SUM(weight × completion) / 100`, computed in SQL and never stored or set by AI. Weights may be incomplete during *planning*; leaving *planning* requires them to total 100. Edits after that are saved as a whole set in one transaction. No milestones shows "Planning". Progress is separate from status and deployment.
+**Progress** = `SUM(weight × completion) / 100`, computed in SQL and never stored or set by AI. Weights may be incomplete during *planning*; leaving *planning* requires them to total 100. Edits after that are saved as a whole set in one transaction. The database rounds it down, so 100% always means finished. No milestones shows "Planning". Progress is separate from status and deployment.
 
 **Project status transitions:**
 

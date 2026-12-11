@@ -8,7 +8,7 @@ One stage at a time. Each ends with the quality gates in [AGENTS.md](AGENTS.md) 
 | 1 Foundation: app, tooling, tokens, layouts | 0, D2, D6 | Typecheck, lint, unit and one E2E test run green; token page reviewed at 3 widths. **Done 2026-12-11** |
 | 2 Database and auth | 1, Docker | Migrations rebuild from zero; tenant isolation, invitation and MFA tests pass. **Done 2026-12-11** |
 | 3 Admin: clients, team, invitations, audit | 2 | Scenario A passes, including the client's short business profile. **Done 2026-12-11** |
-| 4 Projects, milestones, tasks | 3 | Scenario B passes; progress rule tests pass |
+| 4 Projects, milestones, tasks | 3 | Scenario B passes; progress rule tests pass. **Done 2026-12-11** |
 | 5 Client workspace | 4 | Client E2E passes at 360 px; axe clean; design review logged |
 | 6 GitHub, fixtures only | 4 | Forged, duplicate and unknown webhook tests pass |
 | 7 DeepSeek, mocked | 6, D3 | Scenario C passes; invalid-output, timeout and injection tests pass |

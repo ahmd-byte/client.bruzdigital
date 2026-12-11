@@ -2,39 +2,13 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { TextArea as Multiline, TextInput as Text } from "@/components/shared/form-fields";
 import { InviteLink } from "@/components/shared/invite-link";
 import { Alert, Notice } from "@/components/ui/alert";
 import { Button, buttonStyles } from "@/components/ui/button";
-import { InputField, TextareaField } from "@/components/ui/field";
 import type { FormAction, FormState } from "@/lib/forms";
 import { createNewClient, invitePerson, saveDetails, saveNotes, saveOwnProfile } from "./actions";
 import type { Profile } from "./schemas";
-
-type TextProps = Omit<React.ComponentProps<typeof InputField>, "name"> & {
-  name: string;
-  state: FormState;
-  initial?: string | null;
-};
-
-const wired = (state: FormState, name: string, initial?: string | null) => ({
-  name,
-  defaultValue: state.values?.[name] ?? initial ?? "",
-  error: state.fields?.[name],
-});
-
-function Text({ state, name, initial, ...props }: TextProps) {
-  return <InputField {...props} {...wired(state, name, initial)} />;
-}
-
-function Multiline({
-  state,
-  name,
-  initial,
-  label,
-  hint,
-}: Pick<TextProps, "state" | "name" | "initial" | "label" | "hint">) {
-  return <TextareaField label={label} hint={hint} {...wired(state, name, initial)} />;
-}
 
 export function NewClientForm() {
   const [state, action, pending] = useActionState(createNewClient, {});

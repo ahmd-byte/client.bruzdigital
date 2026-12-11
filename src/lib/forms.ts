@@ -67,3 +67,10 @@ export const websiteField = z
     ),
   )
   .transform((value) => (value ? new URL(value).href : null));
+
+export const optionalDate = z
+  .union([z.literal(""), z.iso.date()], "Enter a full date.")
+  .transform((value) => value || null);
+
+/** A blank choice becomes null. */
+export const optionalId = z.union([z.literal(""), z.uuid()]).transform((value) => value || null);

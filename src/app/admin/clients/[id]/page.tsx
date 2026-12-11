@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { FormDialog } from "@/components/shared/form-dialog";
+import { buttonStyles } from "@/components/ui/button";
 import { requireSuperAdmin } from "@/features/auth/session";
 import { changeMember } from "@/features/clients/actions";
 import { ClientDetailsForm, InvitePersonForm, NotesForm } from "@/features/clients/forms";
@@ -11,6 +12,8 @@ import { getClient } from "@/features/clients/service";
 import { StatusActions, statusNames } from "@/features/clients/status";
 import { OpenInvitations } from "@/features/invitations/open-invitations";
 import { listOpenInvitations } from "@/features/invitations/service";
+import { ProjectList } from "@/features/projects/project-list";
+import { listProjects } from "@/features/projects/service";
 import { currentTime, formatDate } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Client" };
@@ -19,9 +22,10 @@ export default async function ClientPage({ params }: PageProps<"/admin/clients/[
   await requireSuperAdmin();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const [client, invitations] = await Promise.all([
+  const [client, invitations, projects] = await Promise.all([
     getClient(id),
     listOpenInvitations({ organisationId: id }),
+    listProjects({ organisationId: id }),
   ]);
   if (!client) notFound();
   const people = client.client_memberships;
@@ -119,6 +123,27 @@ export default async function ClientPage({ params }: PageProps<"/admin/clients/[
             <h3 className="mt-6 mb-2 font-medium">Waiting to join</h3>
             <OpenInvitations items={invitations} now={currentTime()} />
           </>
+        )}
+      </section>
+
+      <section aria-labelledby="projects" className="mt-10">
+        <div className="mb-3 flex items-center justify-between gap-4">
+          <h2 id="projects" className="font-semibold">
+            Projects
+          </h2>
+          {client.status !== "archived" && (
+            <Link
+              href={`/admin/projects/new?client=${id}`}
+              className={buttonStyles({ variant: "secondary", size: "compact" })}
+            >
+              New project
+            </Link>
+          )}
+        </div>
+        {projects.length === 0 ? (
+          <p className="text-muted">No projects yet.</p>
+        ) : (
+          <ProjectList projects={projects} />
         )}
       </section>
 

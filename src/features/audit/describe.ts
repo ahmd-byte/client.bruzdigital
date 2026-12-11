@@ -3,8 +3,14 @@ type Entry = { action: string; details: Record<string, Change> };
 
 const roles: Record<string, string> = { super_admin: "super admin", staff: "staff" };
 
+const words = (value: unknown) => String(value ?? "").replaceAll("_", " ");
+
 /** Turns a log entry into a sentence. `subject` is the person or business it happened to. */
-export function describe({ action, details }: Entry, subject: string): string {
+export function describe(
+  { action, details }: Entry,
+  subject: string,
+  project = "a project",
+): string {
   const { status, role, can_approve: approve } = details;
   switch (action) {
     case "invitations.insert":
@@ -19,6 +25,35 @@ export function describe({ action, details }: Entry, subject: string): string {
       return `${subject} joined the portal`;
     case "client_organisations.insert":
       return `Added client ${subject}`;
+    case "projects.insert":
+      return `Created project ${subject}`;
+    case "projects.update":
+      if (details.archived_at) {
+        return `${details.archived_at.to ? "Archived" : "Restored"} project ${subject}`;
+      }
+      if (status) return `Changed ${subject} to ${words(status.to)}`;
+      break;
+    case "project_members.insert":
+      return `Added ${subject} to ${project} as ${role?.to === "lead" ? "lead" : "a member"}`;
+    case "project_members.update":
+      return `Made ${subject} ${role?.to === "lead" ? "lead" : "a member"} of ${project}`;
+    case "project_members.delete":
+      return `Removed ${subject} from ${project}`;
+    case "milestones.insert":
+      return `Added milestone ${String(details.name?.to)} to ${project}`;
+    case "milestones.delete":
+      return `Removed milestone ${String(details.name?.from)} from ${project}`;
+    case "milestones.update": {
+      const { name, weight, completion, client_visible: visible } = details;
+      const parts = [
+        name && `renamed from ${String(name.from)}`,
+        weight && `weight ${words(weight.from)}% to ${words(weight.to)}%`,
+        completion && `progress ${words(completion.from)}% to ${words(completion.to)}%`,
+        !completion && status && `now ${words(status.to)}`,
+        visible && (visible.to ? "shown to the client" : "hidden from the client"),
+      ].filter(Boolean);
+      return `Changed ${subject} in ${project}: ${parts.join(", ")}`;
+    }
     case "staff_members.update":
     case "client_memberships.update":
     case "client_organisations.update": {

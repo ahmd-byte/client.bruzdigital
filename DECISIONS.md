@@ -58,6 +58,10 @@ Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR
 
 **ADR-020 — Invitation links are shown to the admin.** *Why:* free, and works before email is connected. *Trade-off:* the admin must send the link safely. Revisit in Stage 9.
 
+**ADR-021 — A milestone's status and percentage cannot disagree.** Completed is always 100% and not started is always 0%; the database enforces it. *Trade-off:* reopening a finished milestone means setting a new percentage.
+
+**ADR-022 — Team members add tasks only for themselves.** *Why:* the brief lets members manage their own tasks. *Trade-off:* only a lead can give a task to someone else.
+
 ## Repository and skill assessment (2026-12-11)
 
 | Repository | Licence | Verdict |

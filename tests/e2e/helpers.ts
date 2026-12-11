@@ -14,7 +14,10 @@ export const browserClient = () => createClient(url, publishableKey, noSession);
 
 export const PASSWORD = "correct horse battery staple";
 
-export async function invite(kind: "client" | "staff") {
+export async function invite(
+  kind: "client" | "staff",
+  { role = "super_admin", name = "Test Person" } = {},
+) {
   const id = randomUUID().slice(0, 8);
   const email = `test-${id}@example.test`;
   const organisation = `Test Company ${id}`;
@@ -32,10 +35,10 @@ export async function invite(kind: "client" | "staff") {
   const { error } = await admin.rpc("create_invitation", {
     p_kind: kind,
     p_email: email,
-    p_full_name: "Test Person",
+    p_full_name: name,
     p_token_hash: createHash("sha256").update(token).digest("hex"),
     p_organisation_id: organisationId,
-    p_staff_role: kind === "staff" ? "super_admin" : undefined,
+    p_staff_role: kind === "staff" ? role : undefined,
   });
   if (error) throw error;
   return { email, organisation, organisationId, path: `/invite/${token}` };
@@ -51,9 +54,9 @@ export async function activate(page: Page, path: string) {
   if (page.url().includes("/client/")) await skip.click();
 }
 
-/** A super admin, signed in with both steps. */
-export async function becomeAdmin(page: Page) {
-  const { email, path } = await invite("staff");
+/** A member of staff, signed in with both steps. A super admin unless told otherwise. */
+export async function becomeAdmin(page: Page, options?: { role?: string; name?: string }) {
+  const { email, path } = await invite("staff", options);
   await activate(page, path);
   await page.getByRole("button", { name: "Set up my app" }).click();
   const secret = (await page.getByTestId("mfa-secret").textContent())!.trim();

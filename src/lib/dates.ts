@@ -11,3 +11,6 @@ export const formatDateTime = (value: string) => dateTime.format(new Date(value)
 
 /** Pages are rendered afresh for every request, so reading the clock there is safe. */
 export const currentTime = () => Date.now();
+
+/** Today in Malaysia as YYYY-MM-DD, to compare with dates that have no time. */
+export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());

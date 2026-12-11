@@ -18,6 +18,10 @@ const entrySchema = z.object({
   ),
 });
 
+/** The project a change belongs to, if any. */
+const projectOf = ({ details }: z.infer<typeof entrySchema>) =>
+  typeof details.project?.to === "string" ? details.project.to : null;
+
 /** Newest first. `before` is the last id of the page above. */
 export async function listAudit(before?: number) {
   await requireSuperAdmin();
@@ -34,15 +38,19 @@ export async function listAudit(before?: number) {
   const page = entries.slice(0, PAGE);
 
   const ids = [
-    ...new Set(page.flatMap((e) => [e.actor_id, e.entity_id]).filter((id) => id !== null)),
+    ...new Set(
+      page.flatMap((e) => [e.actor_id, e.entity_id, projectOf(e)]).filter((id) => id !== null),
+    ),
   ];
-  const [people, clients, invitations] = await Promise.all([
+  const [people, clients, invitations, projects, milestones] = await Promise.all([
     supabase.from("profiles").select("id, name:full_name").in("id", ids),
     supabase.from("client_organisations").select("id, name").in("id", ids),
     supabase.from("invitations").select("id, name:email").in("id", ids),
+    supabase.from("projects").select("id, name").in("id", ids),
+    supabase.from("milestones").select("id, name").in("id", ids),
   ]);
   const names = new Map<string, string>();
-  for (const { data, error } of [people, clients, invitations]) {
+  for (const { data, error } of [people, clients, invitations, projects, milestones]) {
     if (error) throw new Error(`Could not load names: ${error.code}`);
     for (const row of data) names.set(String(row.id), String(row.name));
   }
@@ -59,7 +67,11 @@ export async function listAudit(before?: number) {
           : entry.actor_id
             ? (names.get(entry.actor_id) ?? "Unknown person")
             : "System",
-      what: describe(entry, names.get(entry.entity_id ?? "") ?? "a removed record"),
+      what: describe(
+        entry,
+        names.get(entry.entity_id ?? "") ?? "a removed record",
+        names.get(projectOf(entry) ?? ""),
+      ),
     })),
     next: entries.length > PAGE ? page.at(-1)?.id : undefined,
   };

@@ -1,15 +1,27 @@
 "use client";
 
-import { BriefcaseBusiness, Building2, House, ScrollText, Users } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  Building2,
+  FolderOpen,
+  House,
+  LayoutTemplate,
+  ScrollText,
+  Users,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
 import { AdminShell, ClientShell, type NavItem } from "./shell";
 
 // Only pages that exist are listed. Each stage adds its own.
-const staffItems: NavItem[] = [{ label: "Overview", href: "/admin", icon: House }];
+const staffItems: NavItem[] = [
+  { label: "Overview", href: "/admin", icon: House },
+  { label: "Projects", href: "/admin/projects", icon: FolderOpen },
+];
 const superAdminItems: NavItem[] = [
   ...staffItems,
   { label: "Clients", href: "/admin/clients", icon: Building2 },
   { label: "Team", href: "/admin/team", icon: Users },
+  { label: "Templates", href: "/admin/templates", icon: LayoutTemplate },
   { label: "Audit log", href: "/admin/audit", icon: ScrollText },
 ];
 const clientItems: NavItem[] = [

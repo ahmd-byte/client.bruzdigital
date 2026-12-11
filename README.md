@@ -2,7 +2,7 @@
 
 A private workspace where Bruz Digital's clients see progress and approve work.
 
-**Status: Stage 3, client and team management. Projects arrive in Stage 4. Not deployed; production deployment is locked.**
+**Status: Stage 4, projects, milestones and tasks. The full client workspace arrives in Stage 5. Not deployed; production deployment is locked.**
 
 ## Documents
 
@@ -23,7 +23,7 @@ npm run dev
 
 Open the printed invitation link to create your admin account; you'll need an authenticator app. Emails are caught at <http://localhost:54324> and never sent. Design previews are at <http://localhost:3000/dev/design>.
 
-`db:reset` **erases the local database**, so run it only for first setup or to start over. AI, GitHub and email settings can stay blank.
+After pulling new changes, run `npx supabase migration up` to update the database and keep your data. `db:reset` **erases the local database**, so run it only for first setup or to start over. AI, GitHub and email settings can stay blank.
 
 | Command | Does |
 |---|---|

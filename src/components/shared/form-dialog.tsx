@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { CloseDialog } from "./form-fields";
 
 /** A button that opens a form. The form is created on opening, so it starts empty each time. */
 export function FormDialog({
@@ -17,8 +19,9 @@ export function FormDialog({
   primary?: boolean;
   children: React.ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
           size="compact"
@@ -28,7 +31,9 @@ export function FormDialog({
           {label}
         </Button>
       </DialogTrigger>
-      <DialogContent title={title}>{children}</DialogContent>
+      <DialogContent title={title}>
+        <CloseDialog value={() => setOpen(false)}>{children}</CloseDialog>
+      </DialogContent>
     </Dialog>
   );
 }

@@ -5,8 +5,10 @@ import { buttonStyles } from "@/components/ui/button";
 import { requireStaff } from "@/features/auth/session";
 import { OpenInvitations } from "@/features/invitations/open-invitations";
 import { listOpenInvitations } from "@/features/invitations/service";
+import { taskStatusNames } from "@/features/tasks/schemas";
+import { listMyTasks } from "@/features/tasks/service";
 import { roleNames } from "@/features/team/schemas";
-import { currentTime } from "@/lib/dates";
+import { currentTime, formatDate, today } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -18,15 +20,52 @@ export default async function AdminOverviewPage() {
       <p className="mb-6 text-muted">
         Signed in as {name}, {roleNames[role].toLowerCase()}
       </p>
+      <MyTasks />
       {role === "super_admin" ? (
         <Waiting />
       ) : (
-        <EmptyState
-          title="No projects yet"
-          description="Projects you’re assigned to will appear here."
-        />
+        <p className="text-muted">
+          See all your work under{" "}
+          <Link href="/admin/projects" className="text-brand underline underline-offset-4">
+            Projects
+          </Link>
+          .
+        </p>
       )}
     </div>
+  );
+}
+
+async function MyTasks() {
+  const tasks = await listMyTasks();
+  const date = today();
+  return (
+    <section aria-labelledby="tasks" className="mb-8">
+      <h2 id="tasks" className="mb-2 font-semibold">
+        Your tasks
+      </h2>
+      {tasks.length === 0 ? (
+        <p className="text-muted">You have no unfinished tasks.</p>
+      ) : (
+        <ul className="divide-y divide-line border-y border-line">
+          {tasks.map(({ id, title, status, due_date: due, projects }) => (
+            <li key={id}>
+              <Link href={`/admin/projects/${projects.id}/tasks`} className="block py-3">
+                <span className="block font-medium break-words text-brand">{title}</span>
+                <span className="text-muted">
+                  {projects.name}. {taskStatusNames[status]}
+                  {due && (
+                    <span className={due < date ? "text-danger" : undefined}>
+                      , {due < date ? "overdue since" : "due"} {formatDate(due)}
+                    </span>
+                  )}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

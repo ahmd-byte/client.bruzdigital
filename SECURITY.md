@@ -1,6 +1,6 @@
 # Security
 
-Status: implemented and tested so far (to Stage 3): T1–T3 for identity and admin tables, T5–T7, T14, T15, T17 pending the founder; security headers and startup checks. Everything else is design. Tests: `supabase/tests`, `tests/e2e/auth.spec.ts`.
+Status: implemented and tested so far (to Stage 4): T1–T3 for identity, admin and project tables, T5–T7, T14, T15, T17 pending the founder; security headers and startup checks. Everything else is design. Tests: `supabase/tests`, `tests/e2e/auth.spec.ts`.
 
 ## 1. Protecting
 
