@@ -2,7 +2,7 @@
 
 A private workspace where Bruz Digital's clients see progress and approve work.
 
-**Status: Stage 4, projects, milestones and tasks. The full client workspace arrives in Stage 5. Not deployed; production deployment is locked.**
+**Status: Stage 5, client workspace and written progress updates. GitHub arrives in Stage 6. Not deployed; production deployment is locked.**
 
 ## Documents
 

@@ -93,3 +93,5 @@ From Stage 2: sign-in, invitation and two-step pages were checked at all three w
 From Stage 3: admin and business profile screens were checked at all three widths. **Open:** the client list has no paging, so revisit past about 100 clients.
 
 From Stage 4: project, milestone, task and template screens were checked at all three widths. **Open:** the milestone editor is long on phones, and milestones are reordered with buttons rather than dragging.
+
+From Stage 5: client workspace and staff update screens were checked at all three widths with no open issues. The phone bar shows Overview, Projects, Updates and More until approvals and notifications exist.

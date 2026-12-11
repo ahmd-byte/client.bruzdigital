@@ -115,7 +115,7 @@ Changes from the brief's list: `staff_roles` became `staff_members`; `approval_r
 | github_events | unique `delivery_id`; minimised payload only |
 | ai_generation_runs | model, tokens, cost, status, unique input hash |
 | ai_update_drafts | raw validated output, immutable; status |
-| progress_updates | **unique `source_draft_id`**, so a draft publishes at most once |
+| progress_updates | `withdrawn_at` hides it from the client but keeps it; every edit audited. The form supplies the ID, so pressing Publish twice adds one. Stage 8 adds **unique `source_draft_id`**, so a draft publishes at most once |
 | deliverable_versions | unique (deliverable, version); review status |
 | approval_decisions | unique (version); append-only; feedback required for changes requested |
 | notifications, email_deliveries | unique `dedupe_key` |

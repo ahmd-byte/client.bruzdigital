@@ -62,6 +62,8 @@ Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR
 
 **ADR-022 — Team members add tasks only for themselves.** *Why:* the brief lets members manage their own tasks. *Trade-off:* only a lead can give a task to someone else.
 
+**ADR-023 — Published updates can be corrected or taken back, never deleted.** *Why:* mistakes happen, and clients rely on these words. Every change is audited. *Trade-off:* the client is not told that an update changed.
+
 ## Repository and skill assessment (2026-12-11)
 
 | Repository | Licence | Verdict |

@@ -42,15 +42,16 @@ export async function listAudit(before?: number) {
       page.flatMap((e) => [e.actor_id, e.entity_id, projectOf(e)]).filter((id) => id !== null),
     ),
   ];
-  const [people, clients, invitations, projects, milestones] = await Promise.all([
+  const [people, clients, invitations, projects, milestones, updates] = await Promise.all([
     supabase.from("profiles").select("id, name:full_name").in("id", ids),
     supabase.from("client_organisations").select("id, name").in("id", ids),
     supabase.from("invitations").select("id, name:email").in("id", ids),
     supabase.from("projects").select("id, name").in("id", ids),
     supabase.from("milestones").select("id, name").in("id", ids),
+    supabase.from("progress_updates").select("id, name:title").in("id", ids),
   ]);
   const names = new Map<string, string>();
-  for (const { data, error } of [people, clients, invitations, projects, milestones]) {
+  for (const { data, error } of [people, clients, invitations, projects, milestones, updates]) {
     if (error) throw new Error(`Could not load names: ${error.code}`);
     for (const row of data) names.set(String(row.id), String(row.name));
   }

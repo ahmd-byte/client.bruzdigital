@@ -43,7 +43,11 @@ export function MilestoneStrip({ milestones }: { milestones: RailMilestone[] }) 
 }
 
 /** Full vertical rail for a project page. */
-export function MilestoneTimeline({ milestones }: { milestones: RailMilestone[] }) {
+export function MilestoneTimeline({
+  milestones,
+}: {
+  milestones: (RailMilestone & { description?: string | null; note?: string })[];
+}) {
   return (
     <ol>
       {milestones.map((m, i) => {
@@ -66,26 +70,30 @@ export function MilestoneTimeline({ milestones }: { milestones: RailMilestone[] 
                 />
               )}
             </div>
-            <div
-              className={cn("flex min-w-0 flex-wrap items-baseline gap-x-2", following && "pb-6")}
-            >
-              <span
-                className={cn(
-                  "break-words",
-                  m.status === "current" && "font-semibold",
-                  m.status === "upcoming" && "text-muted",
-                )}
-              >
-                {m.name}
-              </span>
-              <span
-                className={cn(
-                  "text-ui",
-                  m.status === "current" ? "font-medium text-turquoise-text" : "text-muted",
-                )}
-              >
-                {word[m.status]}
-              </span>
+            <div className={cn("min-w-0", following && "pb-6")}>
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <span
+                  className={cn(
+                    "break-words",
+                    m.status === "current" && "font-semibold",
+                    m.status === "upcoming" && "text-muted",
+                  )}
+                >
+                  {m.name}
+                </span>
+                <span
+                  className={cn(
+                    "text-ui",
+                    m.status === "current" ? "font-medium text-turquoise-text" : "text-muted",
+                  )}
+                >
+                  {word[m.status]}
+                </span>
+              </div>
+              {m.description && (
+                <p className="max-w-prose break-words whitespace-pre-line">{m.description}</p>
+              )}
+              {m.note && <p className="text-ui text-muted">{m.note}</p>}
             </div>
           </li>
         );

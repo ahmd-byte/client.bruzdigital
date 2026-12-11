@@ -74,6 +74,39 @@ export async function listOwnProjects() {
   return list();
 }
 
+const ownRow = summarySchema.extend({
+  description: z.string().nullable(),
+  milestones: z.array(
+    milestoneSchema.pick({
+      id: true,
+      name: true,
+      description: true,
+      status: true,
+      target_date: true,
+    }),
+  ),
+});
+
+/** One of the client's own projects, or a 404. */
+export async function getOwnProject(id: string) {
+  await requireClient();
+  if (!z.uuid().safeParse(id).success) notFound();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("projects")
+    .select(
+      `id, name, description, status, target_date, archived_at, progress,
+       client_organisations(name), milestones(id, name, description, status, target_date)`,
+    )
+    .eq("id", id)
+    .is("archived_at", null)
+    .order("position", { referencedTable: "milestones" })
+    .maybeSingle();
+  if (error) throw new Error(`Could not load project: ${error.code}`);
+  if (!data) notFound();
+  return ownRow.parse(data);
+}
+
 const projectRow = summarySchema.extend({
   organisation_id: z.string(),
   description: z.string().nullable(),
@@ -126,6 +159,16 @@ export async function getTeam(id: string) {
   const { data, error } = await supabase.rpc("project_team", { p_project: id });
   if (error) throw new Error(`Could not load the team: ${error.code}`);
   return z.array(personSchema.extend({ role: z.enum(["lead", "member"]) })).parse(data);
+}
+
+/** Who is working on one of the client's own projects. The database leaves out staff IDs. */
+export async function getOwnTeam(id: string) {
+  await requireClient();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("project_team", { p_project: id });
+  if (error) throw new Error(`Could not load the team: ${error.code}`);
+  const member = personSchema.omit({ user_id: true }).extend({ role: z.enum(["lead", "member"]) });
+  return z.array(member).parse(data);
 }
 
 export async function listAssignable(id: string) {

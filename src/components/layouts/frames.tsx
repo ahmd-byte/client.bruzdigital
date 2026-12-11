@@ -6,6 +6,7 @@ import {
   FolderOpen,
   House,
   LayoutTemplate,
+  Newspaper,
   ScrollText,
   Users,
 } from "lucide-react";
@@ -26,6 +27,9 @@ const superAdminItems: NavItem[] = [
 ];
 const clientItems: NavItem[] = [
   { label: "Overview", href: "/client", icon: House, primary: true },
+  { label: "Projects", href: "/client/projects", icon: FolderOpen, primary: true },
+  { label: "Updates", href: "/client/updates", icon: Newspaper, primary: true },
+  { label: "My Bruz team", href: "/client/team", icon: Users },
   { label: "Business profile", href: "/client/profile", icon: BriefcaseBusiness },
 ];
 

@@ -54,6 +54,13 @@ export function describe(
       ].filter(Boolean);
       return `Changed ${subject} in ${project}: ${parts.join(", ")}`;
     }
+    case "progress_updates.insert":
+      return `Published the update “${subject}” for ${project}`;
+    case "progress_updates.update":
+      if (details.withdrawn_at) {
+        return `${details.withdrawn_at.to ? "Took back" : "Restored"} the update “${subject}” for ${project}`;
+      }
+      return `Corrected the update “${subject}” for ${project}`;
     case "staff_members.update":
     case "client_memberships.update":
     case "client_organisations.update": {

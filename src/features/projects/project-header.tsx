@@ -16,13 +16,14 @@ export function ProjectHeader({
   current,
 }: {
   project: Project;
-  current: "overview" | "tasks";
+  current: "overview" | "tasks" | "updates";
 }) {
   const { id, name, status, editable, archived_at, my_role } = project;
   const base = `/admin/projects/${id}`;
   const tabs = [
     { key: "overview", label: "Overview", href: base },
     { key: "tasks", label: "Tasks", href: `${base}/tasks` },
+    { key: "updates", label: "Updates", href: `${base}/updates` },
   ];
   return (
     <header className="mb-6">

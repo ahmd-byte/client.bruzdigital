@@ -24,6 +24,7 @@ insert into client_memberships (user_id, organisation_id) values
 -- Existing local admins would hide the last-admin check. This whole file is rolled back.
 alter table staff_members disable trigger keep_one_super_admin;
 -- Everything here is rolled back at the end.
+delete from progress_updates;
 delete from project_members;
 delete from staff_members;
 alter table staff_members enable trigger keep_one_super_admin;
@@ -62,7 +63,8 @@ select is_empty(
      and p.proname not in ('my_access', 'create_invitation', 'revoke_invitation',
        'create_client', 'update_business_profile', 'progress', 'my_role', 'editable',
        'project_team', 'assignable_staff', 'create_project', 'set_project_archived',
-       'set_project_member', 'plan_version', 'save_milestones', 'save_template') $$,
+       'set_project_member', 'plan_version', 'save_milestones', 'save_template',
+       'author_name') $$,
   'signed-in people can call only the listed functions');
 select is_empty(
   $$ select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace

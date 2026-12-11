@@ -21,6 +21,41 @@ export const projectStatusNames: Record<ProjectStatus, string> = {
   maintenance: "Maintenance",
 };
 
+/** What the client reads instead. */
+export const clientStatusNames: Record<ProjectStatus, string> = {
+  ...projectStatusNames,
+  awaiting_client: "Waiting for you",
+  under_review: "Being reviewed",
+};
+
+const isOver = (status: ProjectStatus) => status === "completed" || status === "maintenance";
+
+/** Work the client should see on their overview. */
+export const isActive = ({ status }: { status: ProjectStatus }) => !isOver(status);
+
+const names = new Intl.ListFormat("en-GB");
+
+/** Where a project stands, in words: what is done, what is happening, what comes next. */
+export function standing(rail: RailMilestone[], status: ProjectStatus) {
+  const named = (wanted: RailMilestone["status"]) =>
+    rail.filter((m) => m.status === wanted).map(({ name }) => name);
+  const done = named("done");
+  const current = named("current");
+  const summary =
+    done.length > 3 ? `${done.length} of ${rail.length} milestones` : names.format(done);
+
+  let now: string | undefined;
+  if (status === "on_hold") now = "On hold";
+  else if (status === "planning") now = "Planning your project";
+  else if (!isOver(status)) now = names.format(current) || "Finishing touches";
+
+  return {
+    done: summary || undefined,
+    now,
+    next: isOver(status) ? undefined : named("upcoming")[0],
+  };
+}
+
 /** Mirrors the database rule, which is the one that counts. */
 const nextStatuses: Record<ProjectStatus, ProjectStatus[]> = {
   planning: ["in_progress", "on_hold"],
