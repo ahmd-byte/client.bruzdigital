@@ -1,6 +1,9 @@
 import type { Update } from "./service";
 
-type Words = Pick<Update, "summary" | "done" | "doing" | "planned" | "author_name">;
+type Words = Pick<Update, "summary" | "done" | "doing" | "planned"> & {
+  /** Left out while nobody has published it. */
+  author_name?: string | null;
+};
 
 const text = "max-w-prose break-words whitespace-pre-line";
 
@@ -24,9 +27,11 @@ export function UpdateBody({ update }: { update: Words }) {
           ))}
         </dl>
       )}
-      <p className="text-ui text-muted">
-        {update.author_name ? `From ${update.author_name}, Bruz Digital` : "From Bruz Digital"}
-      </p>
+      {update.author_name !== undefined && (
+        <p className="text-ui text-muted">
+          {update.author_name ? `From ${update.author_name}, Bruz Digital` : "From Bruz Digital"}
+        </p>
+      )}
     </div>
   );
 }

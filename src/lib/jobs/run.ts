@@ -1,16 +1,19 @@
 import "server-only";
 import { z } from "zod";
+import { writeDraft } from "@/features/drafts/write";
 import { processGithubEvent } from "@/features/github/process";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { JobError } from "./error";
 
-const BATCH = 10;
-const LEASE_SECONDS = 120;
+/** One at a time, so a slow job cannot use up the lease of the ones behind it. */
+const BATCH = 1;
+const LEASE_SECONDS = 300;
 /** Stop starting work well before a host would cut the request off. */
 const TIME_LIMIT_MS = 25_000;
 
 const handlers: Record<string, (payload: unknown) => Promise<void>> = {
   "github.process": processGithubEvent,
+  "ai.draft": writeDraft,
 };
 
 const jobSchema = z.object({
@@ -41,6 +44,10 @@ export async function runJobs() {
   const supabase = createAdminClient();
   const until = Date.now() + TIME_LIMIT_MS;
   const counts = { done: 0, failed: 0 };
+  // Trouble here must not hold up the work already waiting.
+  const due = await supabase.rpc("queue_due_drafts");
+  if (due.error) console.error(`Could not queue drafts: ${due.error.code}`);
+
   while (Date.now() < until) {
     const { data, error } = await supabase.rpc("claim_jobs", {
       p_limit: BATCH,

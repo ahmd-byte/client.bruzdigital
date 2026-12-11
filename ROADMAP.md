@@ -11,7 +11,7 @@ One stage at a time. Each ends with the quality gates in [AGENTS.md](AGENTS.md) 
 | 4 Projects, milestones, tasks | 3 | Scenario B passes; progress rule tests pass. **Done 2026-12-11** |
 | 5 Client workspace | 4 | Client E2E passes at 360 px; axe clean; design review logged. **Done 2026-12-11** |
 | 6 GitHub, fixtures only | 4 | Forged, duplicate and unknown webhook tests pass. **Done 2026-12-11** |
-| 7 DeepSeek, mocked | 6, D3 | Scenario C passes; invalid-output, timeout and injection tests pass |
+| 7 DeepSeek, mocked | 6, D3 | Scenario C passes; invalid-output, timeout and injection tests pass. **Done 2026-12-11**; D3 still decides whether real use may start |
 | 8 Review centre and approvals | 5, 7 | Scenario D passes; duplicate publish impossible |
 | 9 Notifications | 8, D5 | Routing, dedupe and retry tests pass; no real email sent |
 | 10 Quality and security | 1–9 | Scenarios A–G pass; no open critical or high findings |

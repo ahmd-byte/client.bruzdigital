@@ -25,6 +25,9 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     env: {
       APP_ENV: "test",
+      AI_PROVIDER: "pretend",
+      AI_DAILY_BUDGET_USD: "100",
+      AI_MAX_CONCURRENT_REQUESTS: "20",
       GITHUB_WEBHOOK_SECRET: testSecrets.webhook,
       JOB_RUNNER_SECRET: testSecrets.jobs,
     },

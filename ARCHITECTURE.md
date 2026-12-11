@@ -107,12 +107,14 @@ Changes from the brief's list: `staff_roles` became `staff_members`; `approval_r
 | client_organisations | status check; no internal fields |
 | client_memberships | one organisation per account; `can_approve`; status |
 | invitations | unique token hash; expires, accepted, revoked timestamps; target organisation or staff role |
-| projects | `organisation_id`; status; unique (id, organisation_id); fully client-readable, so no internal columns. Stage 7 adds `external_ai_enabled`, default **false** |
+| projects | `organisation_id`; status; unique (id, organisation_id); fully client-readable, so no internal columns |
+| project_ai_settings | on or off (default **off**), and how often; a super admin changes it, staff on the project read it |
 | project_members | unique (project, staff); role lead or member; **partial unique index: one lead per project** |
 | milestones | weight and completion 0–100; display order; `client_visible`; status |
 | tasks | staff only |
 | github_events | unique `delivery_id`; minimised payload only |
-| ai_generation_runs | model, tokens, cost, status, unique input hash |
+| ai_generation_runs | one request for a draft: status, what the AI was shown, unique input hash |
+| ai_calls | each request to the AI: model, tokens, money reserved and spent; super admin reads |
 | ai_update_drafts | raw validated output, immutable; status |
 | progress_updates | `withdrawn_at` hides it from the client but keeps it; every edit audited. The form supplies the ID, so pressing Publish twice adds one. Stage 8 adds **unique `source_draft_id`**, so a draft publishes at most once |
 | deliverable_versions | unique (deliverable, version); review status |
@@ -168,7 +170,7 @@ The job redacts each line, withholds any that may hold a secret, saves it to `gi
 
 ## 9. AI
 
-`lib/ai` exposes `generate(task, input, schema)` behind a provider interface; DeepSeek uses its OpenAI-compatible endpoint through `fetch`, no SDK.
+`lib/ai` exposes `generate` behind a provider interface. `AI_PROVIDER` is blank (off), `pretend` (made-up drafts, refused in staging and production) or `deepseek`; DeepSeek uses its OpenAI-compatible endpoint through `fetch`, no SDK.
 
 | Fact (DeepSeek docs, 2026-12-11) | Design consequence |
 |---|---|
@@ -180,6 +182,8 @@ The job redacts each line, withholds any that may hold a secret, saves it to `gi
 | `user_id` isolates cache | Send a random opaque per-organisation ID |
 
 Pipeline: opt-in check → budget check → evidence package → redaction → generate → schema check → evidence-ID check → quality review → draft → notify lead. Evidence IDs not in the package cause rejection. Evidence is delimited as data; since the model has no tools and cannot publish, a successful injection yields at worst a bad draft for a person to reject.
+
+The job records each step: a problem that may pass, such as a timeout, returns the job to the queue; any other ends the run with a reason staff can read. `lib/ai/brief.ts` builds everything the AI sees. If the quality review fails, the draft is kept with a warning. `publish_draft` publishes and closes a draft in one transaction. `queue_due_drafts` runs with the job runner and asks for automatic drafts only where there is new activity. `ai_draft_revisions` and email to the lead come in Stages 8 and 9.
 
 Spending is reserved against `AI_DAILY_BUDGET_USD` before each call. There is no fallback to another provider.
 

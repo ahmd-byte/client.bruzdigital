@@ -2,7 +2,7 @@
 
 A private workspace where Bruz Digital's clients see progress and approve work.
 
-**Status: Stage 6, GitHub activity (made-up events only). AI drafts arrive in Stage 7. Not deployed; production deployment is locked.**
+**Status: Stage 7, AI drafts (pretend AI only; DeepSeek has never been called). The review centre arrives in Stage 8. Not deployed; production deployment is locked.**
 
 ## Documents
 
@@ -24,6 +24,8 @@ npm run dev
 Open the printed invitation link to create your admin account; you'll need an authenticator app. Emails are caught at <http://localhost:54324> and never sent. Design previews are at <http://localhost:3000/dev/design>.
 
 After pulling new changes, run `npx supabase migration up` to update the database and keep your data. `db:reset` **erases the local database**, so run it only for first setup or to start over. AI, GitHub and email settings can stay blank.
+
+To try AI drafts without a real AI, set `AI_PROVIDER=pretend` in `.env.local` and restart. Nothing leaves your computer.
 
 | Command | Does |
 |---|---|

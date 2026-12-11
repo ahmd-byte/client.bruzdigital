@@ -60,6 +60,14 @@ export function describe(
       return `Disconnected ${String(details.full_name?.from)} from ${project}`;
     case "project_repositories.update":
       return `Changed the watched branches of a repository on ${project}`;
+    case "project_ai_settings.insert":
+    case "project_ai_settings.update":
+      if (details.enabled) {
+        return `Switched AI drafts ${details.enabled.to ? "on" : "off"} for ${project}`;
+      }
+      return `Changed how often AI drafts are written for ${project}`;
+    case "ai_update_drafts.update":
+      return `AI draft for ${project}: ${words(status?.to)}`;
     case "progress_updates.insert":
       return `Published the update “${subject}” for ${project}`;
     case "progress_updates.update":

@@ -79,8 +79,8 @@ select results_eq('select title, author_name(u) from progress_updates u order by
   $$ values ('Update 01', 'c2'), ('Update 04', 'c2') $$, 'a client reads updates and who wrote them');
 select tests.be('b1', 'aal1');
 select is_empty('select * from progress_updates', 'another client reads none');
-select is((select author_name(row('00000000-0000-0000-0000-000000000301', null, null, null, null, null,
-  null, null, null, null, null, null, null, null)::progress_updates)), null, 'and cannot learn the author');
+select is((select author_name(jsonb_populate_record(null::progress_updates,
+  '{"id":"00000000-0000-0000-0000-000000000301"}'))), null, 'and cannot learn the author');
 select tests.be('c2');
 select lives_ok($$ update progress_updates set withdrawn_at = now() where title = 'Update 04' $$,
   'a lead takes an update back');

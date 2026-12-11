@@ -68,6 +68,12 @@ Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR
 
 **ADR-025 — Suspected secrets are withheld whole.** *Why:* a missed key is worse than a lost line. *Trade-off:* an innocent line is sometimes hidden.
 
+**ADR-026 — A pretend AI for development and tests.** *Why:* the whole path can be tried without cost, a key or data leaving the computer. *Trade-off:* it says nothing about how well DeepSeek writes; that needs an authorised trial.
+
+**ADR-027 — A failed draft is not repaired by code.** *Why:* an answer that breaks the rules is asked for again at most twice, without repeating the bad answer, so an attack in it goes no further. *Trade-off:* some nearly good drafts are lost; the manual path remains.
+
+**ADR-028 — Doubtful claims warn, they do not block.** *Why:* numbers or "live" may be true; the lead knows. Secrets, links and invented evidence do block. *Trade-off:* it relies on people reading the warnings.
+
 ## Repository and skill assessment (2026-12-11)
 
 | Repository | Licence | Verdict |

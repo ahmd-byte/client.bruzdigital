@@ -1,84 +1,13 @@
-import { createHmac, randomInt, randomUUID } from "node:crypto";
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import {
-  activate,
-  admin,
-  becomeAdmin,
-  browserClient,
-  checkAccessible,
-  invite,
-  PASSWORD,
-} from "./helpers";
+import { createHmac, randomUUID } from "node:crypto";
+import { expect, test, type Page } from "@playwright/test";
+import { activate, admin, becomeAdmin, browserClient, checkAccessible, PASSWORD } from "./helpers";
+import { at, connect, deliver, newRepository, push, runJobs, seedProject, unique } from "./portal";
 import { testSecrets } from "./secrets";
 
 // Give each test its own address, so runs do not use up each other's attempt limits.
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders({ "x-forwarded-for": randomUUID() }));
 
 const dialog = (page: Page) => page.getByRole("dialog");
-const at = "2026-12-01T10:00:00Z";
-const unique = () => randomUUID().slice(0, 8);
-
-const newRepository = () => ({
-  id: randomInt(1, 2 ** 40),
-  full_name: `acme-${unique()}/shop`,
-  default_branch: "main",
-});
-type Repository = ReturnType<typeof newRepository>;
-
-const push = (repository: Repository, message: string, branch = "main") => ({
-  repository,
-  ref: `refs/heads/${branch}`,
-  deleted: false,
-  commits: [{ message, timestamp: at, distinct: true, author: { email: "someone@example.test" } }],
-});
-
-type Options = { event?: string; delivery?: string; signature?: string };
-
-async function deliver(
-  request: APIRequestContext,
-  payload: unknown,
-  { event = "push", delivery = randomUUID(), signature }: Options = {},
-) {
-  const data = typeof payload === "string" ? payload : JSON.stringify(payload);
-  const mac = createHmac("sha256", testSecrets.webhook).update(data).digest("hex");
-  const response = await request.post("/api/webhooks/github", {
-    // As bytes, because Playwright rewrites text that is not valid JSON.
-    data: Buffer.from(data),
-    headers: {
-      "content-type": "application/json",
-      "x-github-event": event,
-      "x-github-delivery": delivery,
-      "x-hub-signature-256": signature ?? `sha256=${mac}`,
-    },
-  });
-  return { status: response.status(), result: (await response.json()).result };
-}
-
-const runJobs = (request: APIRequestContext, secret = testSecrets.jobs) =>
-  request.post("/api/jobs/run", { headers: { authorization: `Bearer ${secret}` } });
-
-async function seedProject() {
-  const client = await invite("client");
-  const { data, error } = await admin
-    .from("projects")
-    .insert({
-      organisation_id: client.organisationId,
-      name: `Shop ${unique()}`,
-      type: "Website development",
-    })
-    .select("id, name")
-    .single();
-  if (error) throw error;
-  return { client, id: String(data.id), name: String(data.name) };
-}
-
-async function connect(project: { id: string }, repository: Repository) {
-  const { error } = await admin
-    .from("project_repositories")
-    .insert({ project_id: project.id, full_name: repository.full_name });
-  if (error) throw error;
-}
-
 const stored = async (project: { id: string }) =>
   (await admin.from("github_events").select("id, items").eq("project_id", project.id)).data ?? [];
 

@@ -3,6 +3,8 @@ import { ConfirmAction } from "@/components/shared/confirm-action";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { EmptyState } from "@/components/shared/states";
 import { requireStaff } from "@/features/auth/session";
+import { Drafting } from "@/features/drafts/drafting";
+import { getDrafting } from "@/features/drafts/service";
 import { ProjectHeader } from "@/features/projects/project-header";
 import { getProject } from "@/features/projects/service";
 import { withdrawUpdate } from "@/features/updates/actions";
@@ -17,7 +19,7 @@ export default async function UpdatesPage({ params }: PageProps<"/admin/projects
   await requireStaff();
   const { id } = await params;
   const project = await getProject(id);
-  const updates = await listUpdates(id);
+  const [updates, drafting] = await Promise.all([listUpdates(id), getDrafting(id)]);
   const { editable } = project;
   // Hidden milestones are left out: the client could not see which one was meant.
   const milestones = (current?: string | null) =>
@@ -28,10 +30,17 @@ export default async function UpdatesPage({ params }: PageProps<"/admin/projects
   return (
     <div className="max-w-3xl">
       <ProjectHeader project={project} current="updates" />
+      <Drafting
+        projectId={id}
+        drafting={drafting}
+        open={project.archived_at === null}
+        editable={editable}
+        superAdmin={project.my_role === "super_admin"}
+      />
       <div className="mb-4 flex items-center justify-between gap-4">
         <p className="text-muted">The client reads these.</p>
         {editable && (
-          <FormDialog label="Write update" title="Write an update" primary>
+          <FormDialog label="Write update" title="Write an update" primary={!drafting.pending}>
             <UpdateForm projectId={id} milestones={milestones()} />
           </FormDialog>
         )}

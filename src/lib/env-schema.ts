@@ -25,6 +25,21 @@ const schema = z
     GITHUB_APP_PRIVATE_KEY: optional,
     GITHUB_WEBHOOK_SECRET: optional,
 
+    // "pretend" makes up drafts on this computer, for development and tests only.
+    AI_PROVIDER: z.enum(["", "pretend", "deepseek"]).default(""),
+    AI_BASE_URL: z.url().default("https://api.deepseek.com"),
+    AI_PRIMARY_MODEL: z.enum(["deepseek-flash", "deepseek-v4-pro"]).default("deepseek-flash"),
+    AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60_000).default(30_000),
+    AI_MAX_RETRIES: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .default(2)
+      .transform((times) => Math.min(times, 2)),
+    AI_MAX_CONCURRENT_REQUESTS: z.coerce.number().int().min(1).max(20).default(2),
+    AI_DAILY_BUDGET_USD: z.coerce.number().min(0).max(100).default(1),
+    DEEPSEEK_API_KEY: optional,
+
     EMAIL_PROVIDER: z.enum(["console", "resend"]).default("console"),
     EMAIL_DELIVERY_ENABLED: flag,
     EMAIL_FROM_ADDRESS: optional,
@@ -48,6 +63,9 @@ const schema = z
         ],
         `required when APP_ENV is ${env.APP_ENV}`,
       );
+      if (env.AI_PROVIDER === "pretend") {
+        reject("AI_PROVIDER", "pretend drafts are for development only");
+      }
       if (!env.NEXT_PUBLIC_APP_URL.startsWith("https://")) {
         reject("NEXT_PUBLIC_APP_URL", "must use https");
       }
@@ -59,6 +77,10 @@ const schema = z
         ["GITHUB_APP_ID", "GITHUB_APP_PRIVATE_KEY", "GITHUB_WEBHOOK_SECRET"],
         "set all GitHub App values, or none",
       );
+    }
+
+    if (env.AI_PROVIDER === "deepseek" && !env.AI_BASE_URL.startsWith("https://")) {
+      reject("AI_BASE_URL", "must use https");
     }
 
     if (env.EMAIL_DELIVERY_ENABLED) {

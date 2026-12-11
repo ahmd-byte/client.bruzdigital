@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { requireSuperAdmin } from "@/features/auth/session";
+import { getAiUsage } from "@/features/drafts/service";
 import { retryJob } from "@/features/github/actions";
 import { getIntegrations } from "@/features/github/service";
 import { currentTime, formatDateTime } from "@/lib/dates";
@@ -11,12 +12,16 @@ export const metadata: Metadata = { title: "Integrations" };
 /** Work is normally picked up within a minute. */
 const LATE_MS = 10 * 60_000;
 
-const jobNames: Record<string, string> = { "github.process": "GitHub activity" };
+const jobNames: Record<string, string> = {
+  "github.process": "GitHub activity",
+  "ai.draft": "AI draft",
+};
 
 export default async function IntegrationsPage() {
   await requireSuperAdmin();
   const { receiving, runnerReady, repositories, failed, waiting, oldestDue } =
     await getIntegrations();
+  const ai = await getAiUsage();
   const late = oldestDue !== null && currentTime() - Date.parse(oldestDue) > LATE_MS;
 
   return (
@@ -56,6 +61,17 @@ export default async function IntegrationsPage() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section aria-labelledby="ai" className="mt-10">
+        <h2 id="ai" className="font-semibold">
+          AI drafts
+        </h2>
+        <p className="text-muted">
+          {ai.model
+            ? `Using ${ai.model}. Today: ${ai.calls} ${ai.calls === 1 ? "request" : "requests"}, about $${ai.spentUsd.toFixed(2)} of the $${ai.budgetUsd.toFixed(2)} limit.`
+            : "Switched off: no AI is set up. Updates are written by hand."}
+        </p>
       </section>
 
       <section aria-labelledby="jobs" className="mt-10">

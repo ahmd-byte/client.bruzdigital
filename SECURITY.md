@@ -54,7 +54,10 @@ DeepSeek's privacy policy says personal data is stored in the **People's Republi
 
 - External AI is **off by default** for each project; a super admin enables it after the client agrees (decision D3).
 - Never sent: source, diffs, files, credentials, emails, phone numbers, personal names, internal notes, other clients' data.
-- Redaction removes keys, tokens, emails, phone numbers, URLs and IPs, and fails closed on suspected secrets.
+- Redaction removes keys, tokens, emails, phone numbers, URLs and IPs, and fails closed on suspected secrets. **Names written as ordinary words are not caught**, so commit titles and notes must not contain them.
+- Every answer is checked before it is kept: shape, cited evidence, secrets, links and contact details. Nothing is published without a person.
+- The key stays on the server. Stored errors never contain prompts, answers or keys.
+- Deleting run inputs after 30 days is not built yet; it waits for the retention decision (Stage 10).
 
 Malaysia's PDPA was amended in stages during 2025, covering processor security duties, breach notification, data protection officers and cross-border transfer ([Baker McKenzie](https://insightplus.bakermckenzie.com/bm/data-technology/malaysia-personal-data-protection-amendment-act-2024-to-come-into-force), [Mayer Brown](https://www.mayerbrown.com/en/insights/publications/2025/07/from-legislative-reform-to-practical-guidance-key-amendments-to-malaysias-pdpa-and-the-launch-of-cross-border-transfer-guidelines)). **Legal review is required before production**: transfer basis for DeepSeek, Supabase, Vercel and Resend; breach thresholds; whether a DPO is needed; privacy notice. These controls are not a claim of compliance.
 
