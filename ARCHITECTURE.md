@@ -1,0 +1,199 @@
+# Architecture
+
+Status: **Stage 0 proposal.** Reasons and alternatives: [DECISIONS.md](DECISIONS.md). Threats: [SECURITY.md](SECURITY.md).
+
+## 1. Overview
+
+One modular Next.js application and one Postgres database. No microservices.
+
+```mermaid
+flowchart LR
+  B[Browser] --> N[Next.js app]
+  N -->|user session, RLS applies| P[(Supabase Postgres)]
+  N --> S[Private storage]
+  G[GitHub App] -->|signed webhook| W[Webhook route]
+  W -->|store event, queue job| P
+  C[Scheduler] -->|secret| J[Job runner route]
+  J --> P
+  J --> D[DeepSeek]
+  J --> E[Email provider]
+```
+
+Page loads never call GitHub, DeepSeek or the email provider.
+
+## 2. Versions
+
+Checked against npm on 2026-12-11. Exact versions are pinned at Stage 1.
+
+| Package | Line | Note |
+|---|---|---|
+| Node | 24 LTS | Machine has 22.22.3, which satisfies every package below; move before production |
+| next / react | 16.5 / 19.3 | `proxy.ts` replaces the deprecated `middleware.ts` |
+| typescript | **6.0.x** | 7.0 is out, but `eslint-config-next` and `typescript-eslint` require `<6.1` |
+| tailwindcss / shadcn | 4.3 / 4.24 | Copy in only the components used |
+| @supabase/supabase-js / ssr | 2.120 / 0.12 | Publishable and secret keys; `getClaims()` on the server |
+| supabase (CLI) | 3.6 | Local stack needs Docker on Windows |
+| zod | 4.6 | |
+| octokit, @octokit/webhooks | 5.0, 14.4 | |
+| react-email | 6.11 | Replaces `@react-email/components`, now deprecated |
+| resend | 6.43 | Behind the email interface |
+| vitest / playwright / @axe-core/playwright | 5.1 / 1.66 / 4.14 | |
+
+Not adopted: TanStack Table, React Hook Form, Storybook, Sentry (ADR-009).
+
+## 3. Code layout
+
+```
+src/
+  app/(auth)/  app/admin/  app/client/  app/api/{webhooks/github,jobs/run}/
+  features/<module>/   ui, server actions, service, queries, schemas
+  lib/                 ai, github, email, jobs, supabase, permissions, audit, env
+  components/          ui (shadcn) and shared
+  proxy.ts             session refresh only; never the sole access check
+supabase/migrations/  supabase/tests/  supabase/seed.sql
+tests/{unit,integration,e2e}/
+```
+
+Call direction: **page or action → service → query**. A service checks permission, validates with Zod, and runs the business rule. Only `lib/` talks to external systems. Features do not import each other's internals.
+
+## 4. Identity and access
+
+- Supabase Auth with email and password. Public sign-up disabled.
+- Permission facts live in tables, **not in JWT claims**, so suspension and role changes apply on the next request instead of at token expiry.
+- RLS helpers live in a non-exposed `private` schema as `security definer` functions with an empty `search_path`: `is_super_admin()` (also requires `aal2`), `is_staff()`, `project_role(project_id)`, `can_access_org(org_id)` (requires an active member and an active organisation).
+- Server actions use the **user's** session, so RLS applies. The secret key is confined to invitation acceptance, webhook ingestion and the job runner.
+
+**RLS filters rows, not columns.** Since the publishable key is public, a client can query any readable row in full. Internal data therefore lives in separate staff-only tables (`client_internal_notes`, `project_repositories`, `tasks`), and clients get team members through a function returning name, title and avatar only.
+
+**Invitations:** 256-bit random token, only its SHA-256 hash stored, 7-day expiry. Opening the link shows a page; only a POST consumes it, because mail scanners follow links. Acceptance is one conditional update, so a token works once. Resending revokes the previous token.
+
+**Lifecycle:** *invited* – no access. *active* – normal. *suspended* – signed in but sees only a notice; background work for the organisation pauses. *archived* – no access, records kept, projects read-only to staff.
+
+## 5. Data model
+
+```mermaid
+erDiagram
+  profiles ||--o| staff_members : is
+  profiles ||--o{ client_memberships : has
+  client_organisations ||--o{ client_memberships : has
+  client_organisations ||--o{ client_internal_notes : has
+  client_organisations ||--o{ invitations : has
+  client_organisations ||--o{ projects : owns
+  projects ||--o{ project_members : staffed_by
+  staff_members ||--o{ project_members : joins
+  projects ||--o{ milestones : has
+  milestones ||--o{ milestone_members : assigned
+  milestones ||--o{ tasks : has
+  project_templates ||--o{ project_template_milestones : has
+  projects ||--o{ project_repositories : connects
+  project_repositories ||--o{ github_events : receives
+  projects ||--o{ ai_generation_runs : has
+  ai_generation_runs ||--o| ai_update_drafts : yields
+  ai_update_drafts ||--o{ ai_draft_revisions : edited_as
+  ai_update_drafts ||--o| progress_updates : published_as
+  projects ||--o{ progress_updates : has
+  projects ||--o{ deliverables : has
+  deliverables ||--o{ deliverable_versions : has
+  deliverable_versions ||--o| approval_decisions : decided_by
+  deliverable_versions ||--o{ attachments : has
+  profiles ||--o{ notifications : receives
+```
+
+Also: `notification_preferences`, `email_deliveries`, `processing_jobs`, `audit_logs`.
+
+Changes from the brief's list: `staff_roles` became `staff_members`; `approval_requests` merged into `deliverable_versions`, since each version has exactly one review; `client_internal_notes`, `milestone_members` and `ai_draft_revisions` added.
+
+| Table | Key rules |
+|---|---|
+| client_organisations | status check; no internal fields |
+| client_memberships | unique (organisation, user); `can_approve`; status |
+| invitations | unique token hash; expires, accepted, revoked timestamps; target organisation or staff role |
+| projects | `organisation_id`; status; `external_ai_enabled` default **false**; unique (id, organisation_id) |
+| project_members | unique (project, staff); role lead or member; **partial unique index: one lead per project** |
+| milestones | weight and completion 0–100; display order; `client_visible`; status |
+| tasks | staff only |
+| github_events | unique `delivery_id`; minimised payload only |
+| ai_generation_runs | model, tokens, cost, status, unique input hash |
+| ai_update_drafts | raw validated output, immutable; status |
+| progress_updates | **unique `source_draft_id`**, so a draft publishes at most once |
+| deliverable_versions | unique (deliverable, version); review status |
+| approval_decisions | unique (version); append-only; feedback required for changes requested |
+| notifications, email_deliveries | unique `dedupe_key` |
+| processing_jobs | unique `idempotency_key`; attempts, `run_after`, `locked_until` |
+| audit_logs | append-only; update and delete revoked |
+
+**Conventions:** UUID keys, `timestamptz` in UTC, `created_at`/`updated_at`, text status with check constraints, every foreign key indexed, `archived_at` instead of deletion.
+
+**Tenant integrity:** every client-visible table carries `organisation_id` with a composite foreign key `(project_id, organisation_id)`. A row cannot point at another tenant's project even if application code is wrong.
+
+## 6. Business rules
+
+**Progress** = `SUM(weight × completion) / 100`, computed in SQL and never stored or set by AI. Weights may be incomplete during *planning*; leaving *planning* requires them to total 100. Edits after that are saved as a whole set in one transaction. No milestones shows "Planning". Progress is separate from status and deployment.
+
+**Project status transitions:**
+
+| From | To |
+|---|---|
+| planning | in_progress, on_hold |
+| in_progress | awaiting_client, under_review, on_hold, completed |
+| awaiting_client | in_progress, under_review, on_hold |
+| under_review | in_progress, awaiting_client, on_hold, completed |
+| on_hold | planning, in_progress |
+| completed | maintenance; in_progress (super admin only) |
+| maintenance | in_progress, completed |
+
+Project lead or super admin may make the rest. Archiving is a separate flag, super admin only.
+
+**Draft lifecycle:** pending_review → approved → published; or rejected, superseded, failed. *Approve and publish* is one database function that locks the draft, checks permission, inserts the update, creates notifications and writes the audit entry in one transaction.
+
+**Review lifecycle:** draft → submitted → approved or changes_requested. A newer version marks an undecided one superseded.
+
+## 7. Background jobs
+
+`processing_jobs` in Postgres; workers claim with `FOR UPDATE SKIP LOCKED` and a lease. Failures retry with exponential backoff and jitter, up to 5 attempts, then *dead* with an admin alert. `POST /api/jobs/run` is protected by `JOB_RUNNER_SECRET`. Locally it is called by a script; in production the scheduler is Supabase Cron (`pg_cron`), avoiding Vercel Cron, which is once-daily on Hobby and now labelled legacy.
+
+Jobs: `github.process`, `ai.draft`, `email.send`, `milestone.overdue_scan`, `summary.daily`, `summary.weekly`.
+
+## 8. GitHub
+
+1. Verify HMAC-SHA256 over the **raw body** in constant time; cap body size.
+2. Accept only allow-listed event types and connected, monitored repositories and branches.
+3. Insert by `X-GitHub-Delivery` (duplicate = 200, no work), queue a job, return 202 well inside GitHub's 10-second limit.
+4. Store only what is needed: commit subject lines, PR and issue titles, state, timestamps. No diffs, file contents, author emails or URLs.
+
+A commit or merged PR is evidence of activity, never of completion or deployment.
+
+*Permission note:* push events are expected to need Contents read, which technically allows reading source. The app will never mint a token with it: webhook payloads are enough. Confirm at Stage 6.
+
+## 9. AI
+
+`lib/ai` exposes `generate(task, input, schema)` behind a provider interface; DeepSeek uses its OpenAI-compatible endpoint through `fetch`, no SDK.
+
+| Fact (DeepSeek docs, 2026-12-11) | Design consequence |
+|---|---|
+| Models are `deepseek-flash` and `deepseek-v4-pro` | Set by environment; start with flash, use pro only if review shows it helps |
+| JSON mode guarantees JSON, **not a schema**, and can return blank | Zod validation; at most 2 repair attempts; then *failed* and manual path |
+| Thinking is on by default | Disabled for summaries to control cost and latency |
+| Peak pricing doubles 01:00–04:00 and 06:00–10:00 UTC on weekdays | Daily summary at 18:30 Malaysia time (10:30 UTC) |
+| Supports tools and web search | **Never enabled.** Text in, JSON out |
+| `user_id` isolates cache | Send a random opaque per-organisation ID |
+
+Pipeline: opt-in check → budget check → evidence package → redaction → generate → schema check → evidence-ID check → quality review → draft → notify lead. Evidence IDs not in the package cause rejection. Evidence is delimited as data; since the model has no tools and cannot publish, a successful injection yields at worst a bad draft for a person to reject.
+
+Spending is reserved against `AI_DAILY_BUDGET_USD` before each call. There is no fallback to another provider.
+
+## 10. Notifications
+
+A domain event writes rows in the same transaction. Clients get `notifications` only. Staff get `notifications` plus an `email_deliveries` row. Client email is limited to invitation, recovery and security, sent by Auth or the invitation service. Emails carry a short line and a portal link. The local adapter only logs.
+
+| Event | Recipients |
+|---|---|
+| Approval or change request | Project lead and team members on the deliverable |
+| Draft awaiting review | Project lead |
+| Task assigned | Assignee |
+| Overdue milestone | Lead and super admins, once per milestone per due date |
+| Integration or AI failure | Super admins |
+
+## 11. Caching and scale
+
+Authenticated pages are dynamic and never enter a shared cache. Only non-tenant data (templates, project types) may be cached. Assumed ceiling for this design: about 100 clients, 300 projects, 50 staff. First limits likely reached: job throughput from one-minute scheduling, then audit and event table growth (partition or prune).
