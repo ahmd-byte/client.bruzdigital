@@ -74,6 +74,12 @@ Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR
 
 **ADR-028 — Doubtful claims warn, they do not block.** *Why:* numbers or "live" may be true; the lead knows. Secrets, links and invented evidence do block. *Trade-off:* it relies on people reading the warnings.
 
+**ADR-029 — An answer is final for its version.** *Why:* the record of what was agreed must hold. A change of mind is dealt with by a new version. *Trade-off:* a mistaken answer cannot be undone.
+
+**ADR-030 — Files are downloaded, not shown.** *Why:* an uploaded file never runs inside the portal. *Trade-off:* no thumbnails; the preview link covers most needs.
+
+**ADR-031 — Work is sent only if someone can answer.** *Why:* otherwise it waits forever. *Trade-off:* a super admin must first let someone at the client approve.
+
 ## Repository and skill assessment (2026-12-11)
 
 | Repository | Licence | Verdict |

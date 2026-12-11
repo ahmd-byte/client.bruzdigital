@@ -92,6 +92,8 @@ From Stage 2: sign-in, invitation and two-step pages were checked at all three w
 
 From Stage 3: admin and business profile screens were checked at all three widths. **Open:** the client list has no paging, so revisit past about 100 clients.
 
+From Stage 8: approvals and the review centre were checked at all three widths with no open issues. The phone bar now shows Approvals.
+
 From Stage 7: draft review and AI settings were checked at all three widths with no open issues. What to check comes before the words, and warnings are plain sentences.
 
 From Stage 4: project, milestone, task and template screens were checked at all three widths. **Open:** the milestone editor is long on phones, and milestones are reordered with buttons rather than dragging.

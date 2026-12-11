@@ -2,7 +2,7 @@
 
 A private workspace where Bruz Digital's clients see progress and approve work.
 
-**Status: Stage 7, AI drafts (pretend AI only; DeepSeek has never been called). The review centre arrives in Stage 8. Not deployed; production deployment is locked.**
+**Status: Stage 8, review centre and client approvals (pretend AI only; DeepSeek has never been called). Notifications arrive in Stage 9. Not deployed; production deployment is locked.**
 
 ## Documents
 

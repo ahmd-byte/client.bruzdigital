@@ -43,6 +43,7 @@ export async function requestDraft(
   return { notice: "Asked for." };
 }
 
+/** Publishes a draft, or only saves the edits to it. */
 export async function publishDraft(
   projectId: string,
   draftId: string,
@@ -53,9 +54,12 @@ export async function publishDraft(
   const project = id(projectId);
   const input = updateSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalid(input.error, form);
-  const error = await service.publishDraft(project, id(draftId), input.data);
+  const saving = form.get("intent") === "save";
+  const finish = saving ? service.saveEdits : service.publishDraft;
+  const error = await finish(project, id(draftId), input.data);
   if (error) return { error, values: kept(form) };
   refresh();
+  if (saving) return { notice: "Edits saved. The client can’t see them yet.", values: kept(form) };
   redirect(`/admin/projects/${project}/updates`);
 }
 

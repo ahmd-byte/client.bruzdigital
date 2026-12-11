@@ -50,7 +50,7 @@ async function settle(request: APIRequestContext, project: { id: string }) {
 
 async function ask(page: Page, note = "") {
   await page.getByRole("button", { name: "Ask for a draft" }).click();
-  await dialog(page).getByLabel("Anything to mention?").fill(note);
+  await dialog(page).getByLabel("Anything to mention or change?").fill(note);
   await dialog(page).getByRole("button", { name: "Ask for a draft" }).click();
   await expect(dialog(page)).toHaveCount(0);
 }
@@ -70,7 +70,7 @@ test("from GitHub activity to an update the client reads", async ({ page, browse
   await join(lead, project, "lead");
   await lead.goto(updates);
   await expect(lead.getByText("No updates yet")).toBeVisible();
-  await expect(lead.getByText("AI drafts")).toHaveCount(0);
+  await expect(lead.getByRole("heading", { name: "AI drafts" })).toHaveCount(0);
   await becomeAdmin(page);
   await page.goto(updates);
   await expect(page.getByText("Off for this project.")).toBeVisible();

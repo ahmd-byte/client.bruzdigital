@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MilestoneTimeline } from "@/components/shared/milestone-rail";
+import { OwnDeliverableList } from "@/features/approvals/own-list";
+import { canApprove, listOwnDeliverables } from "@/features/approvals/service";
 import { requireClient } from "@/features/auth/session";
 import { Standing, StatusLine } from "@/features/projects/project-summary";
 import { toRail } from "@/features/projects/rules";
@@ -18,9 +20,11 @@ export default async function ClientProjectPage({ params }: PageProps<"/client/p
   await requireClient();
   const { id } = await params;
   const project = await getOwnProject(id);
-  const [team, { updates, next }] = await Promise.all([
+  const [team, { updates, next }, deliverables, approver] = await Promise.all([
     getOwnTeam(id),
     listOwnUpdates({ limit: 3, projectId: id }),
+    listOwnDeliverables(id),
+    canApprove(),
   ]);
   const timeline = toRail(project.milestones, project.status).map((milestone) => {
     const details = project.milestones.find((m) => m.id === milestone.id);
@@ -56,6 +60,15 @@ export default async function ClientProjectPage({ params }: PageProps<"/client/p
             Milestones
           </h2>
           <MilestoneTimeline milestones={timeline} />
+        </section>
+      )}
+
+      {deliverables.length > 0 && (
+        <section aria-labelledby="approvals" className="mt-10">
+          <h2 id="approvals" className="mb-2 text-lead font-semibold">
+            Approvals
+          </h2>
+          <OwnDeliverableList items={deliverables} approver={approver} hideProject />
         </section>
       )}
 

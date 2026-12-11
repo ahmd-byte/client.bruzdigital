@@ -41,7 +41,7 @@ export function RequestForm({ projectId }: { projectId: string }) {
       <TextArea
         state={state}
         name="note"
-        label="Anything to mention? (optional)"
+        label="Anything to mention or change? (optional)"
         hint="This is sent to the AI, so leave out names, passwords and anything private."
       />
       <Button type="submit" pendingLabel={pending ? "Asking…" : undefined}>

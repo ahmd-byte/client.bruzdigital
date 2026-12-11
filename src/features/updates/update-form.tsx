@@ -8,7 +8,7 @@ import {
   TextInput,
   useFormAction,
 } from "@/components/shared/form-fields";
-import { Alert } from "@/components/ui/alert";
+import { Alert, Notice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { publishDraft } from "@/features/drafts/actions";
 import { correctUpdate, publishUpdate } from "./actions";
@@ -21,7 +21,7 @@ type Props = {
   /** An update being corrected. */
   update?: Update;
   /** An AI draft being published. */
-  draft?: Words & { id: string };
+  draft?: Words & { id: string; milestone_id: string | null };
 };
 
 export function UpdateForm({ projectId, milestones, update, draft }: Props) {
@@ -59,7 +59,7 @@ export function UpdateForm({ projectId, milestones, update, draft }: Props) {
         label="Milestone (optional)"
         options={milestones}
         blank="None"
-        initial={update?.milestone_id}
+        initial={(update ?? draft)?.milestone_id}
       />
       <TextArea state={state} name="done" label="Done (optional)" initial={words?.done} />
       <TextArea state={state} name="doing" label="In progress (optional)" initial={words?.doing} />
@@ -69,6 +69,13 @@ export function UpdateForm({ projectId, milestones, update, draft }: Props) {
         label="Coming next (optional)"
         initial={words?.planned}
       />
+      <Notice>{state.notice}</Notice>
+      {/* First, so that pressing Enter in a box saves and never publishes. */}
+      {draft && (
+        <Button type="submit" name="intent" value="save" variant="secondary" disabled={pending}>
+          Save edits
+        </Button>
+      )}
       <Button type="submit" pendingLabel={pending ? "Saving…" : undefined}>
         {update ? "Save correction" : "Publish to client"}
       </Button>

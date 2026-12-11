@@ -80,6 +80,18 @@ export const milestoneStatusNames: Record<MilestoneStatus, string> = {
   completed: "Completed",
 };
 
+/**
+ * Milestones to choose from in something the client reads. Hidden ones are left out, because the
+ * client could not see which was meant, unless already chosen.
+ */
+export const visibleMilestones = (
+  milestones: { id: string; name: string; client_visible: boolean }[],
+  current?: string | null,
+) =>
+  milestones
+    .filter((m) => m.client_visible || m.id === current)
+    .map(({ id, name }) => ({ value: id, label: name }));
+
 /** Keeps the percentage in step with the status, as the database requires. */
 export function settleProgress(status: MilestoneStatus, completion: number) {
   if (status === "completed") return { status, completion: 100 };

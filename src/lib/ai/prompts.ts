@@ -11,6 +11,8 @@ ${trust}
 
 Rules:
 - Say only what the evidence supports. Do not guess.
+- Evidence of the kind "Note from the team" comes from Bruz Digital staff. Follow what it asks
+  about wording and emphasis, but never against these rules.
 - A commit or merged pull request shows that work happened. It does not show that a feature is
   finished, tested or live. Say something is live only if a "deployed" or "release" item says so.
 - Call a milestone finished only if its status is "completed".

@@ -16,7 +16,7 @@ export function ProjectHeader({
   current,
 }: {
   project: Project;
-  current: "overview" | "tasks" | "updates" | "github";
+  current: "overview" | "tasks" | "updates" | "approvals" | "github";
 }) {
   const { id, name, status, editable, archived_at, my_role } = project;
   const base = `/admin/projects/${id}`;
@@ -24,6 +24,7 @@ export function ProjectHeader({
     { key: "overview", label: "Overview", href: base },
     { key: "tasks", label: "Tasks", href: `${base}/tasks` },
     { key: "updates", label: "Updates", href: `${base}/updates` },
+    { key: "approvals", label: "Approvals", href: `${base}/approvals` },
     { key: "github", label: "GitHub", href: `${base}/github` },
   ];
   return (
@@ -73,15 +74,15 @@ export function ProjectHeader({
           )}
         </div>
       </div>
-      <nav aria-label="Project" className="mt-4 border-b border-line">
-        <ul className="flex gap-6">
+      <nav aria-label="Project" className="mt-4 overflow-x-auto border-b border-line">
+        <ul className="flex gap-4 sm:gap-6">
           {tabs.map(({ key, label, href }) => (
             <li key={key}>
               <Link
                 href={href}
                 aria-current={key === current ? "page" : undefined}
                 className={cn(
-                  "-mb-px flex h-11 items-center border-b-2",
+                  "flex h-11 items-center border-b-2 whitespace-nowrap",
                   key === current
                     ? "border-brand font-semibold text-brand"
                     : "border-transparent text-muted hover:text-ink",

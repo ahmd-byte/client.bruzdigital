@@ -15,15 +15,21 @@ type Props = {
   description: string;
   action: () => Promise<FormState>;
   danger?: boolean;
+  /** The main thing to do on the page. */
+  primary?: boolean;
 };
 
 /** A button that asks first. */
-export function ConfirmAction({ label, accessibleLabel, ...rest }: Props) {
+export function ConfirmAction({ label, accessibleLabel, primary, ...rest }: Props) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="compact" variant="secondary" aria-label={accessibleLabel}>
+        <Button
+          size="compact"
+          variant={primary ? "primary" : "secondary"}
+          aria-label={accessibleLabel}
+        >
           {label}
         </Button>
       </DialogTrigger>
@@ -40,7 +46,7 @@ function Confirmation({
   action,
   danger,
   close,
-}: Omit<Props, "accessibleLabel"> & { close: () => void }) {
+}: Omit<Props, "accessibleLabel" | "primary"> & { close: () => void }) {
   const [state, run, pending] = useActionState(async (): Promise<FormState> => {
     const result = await action();
     if (!result.error && !result.link) close();

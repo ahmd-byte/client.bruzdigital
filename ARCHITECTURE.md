@@ -116,8 +116,10 @@ Changes from the brief's list: `staff_roles` became `staff_members`; `approval_r
 | ai_generation_runs | one request for a draft: status, what the AI was shown, unique input hash |
 | ai_calls | each request to the AI: model, tokens, money reserved and spent; super admin reads |
 | ai_update_drafts | raw validated output, immutable; status |
-| progress_updates | `withdrawn_at` hides it from the client but keeps it; every edit audited. The form supplies the ID, so pressing Publish twice adds one. Stage 8 adds **unique `source_draft_id`**, so a draft publishes at most once |
-| deliverable_versions | unique (deliverable, version); review status |
+| progress_updates | `withdrawn_at` hides it from the client but keeps it; every edit audited. The form supplies the ID, so pressing Publish twice adds one. `publish_draft` locks the draft, so it publishes at most once |
+| ai_draft_revisions | append-only; the words as saved or published, and who edited them. The AI's own words stay in the draft |
+| deliverable_versions | unique (deliverable, version); review status; fixed once sent |
+| attachments | up to 5 per version, 4 MB each; stored under a generated path, downloaded through `/files/[id]` |
 | approval_decisions | unique (version); append-only; feedback required for changes requested |
 | notifications, email_deliveries | unique `dedupe_key` |
 | processing_jobs | unique `idempotency_key`; attempts, `run_after`, `locked_until` |

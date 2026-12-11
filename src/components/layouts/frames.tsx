@@ -3,6 +3,8 @@
 import {
   BriefcaseBusiness,
   Building2,
+  CircleCheck,
+  FilePenLine,
   FolderOpen,
   House,
   LayoutTemplate,
@@ -18,6 +20,8 @@ import { AdminShell, ClientShell, type NavItem } from "./shell";
 const staffItems: NavItem[] = [
   { label: "Overview", href: "/admin", icon: House },
   { label: "Projects", href: "/admin/projects", icon: FolderOpen },
+  { label: "Approvals", href: "/admin/approvals", icon: CircleCheck },
+  { label: "AI drafts", href: "/admin/drafts", icon: FilePenLine },
 ];
 const superAdminItems: NavItem[] = [
   ...staffItems,
@@ -30,6 +34,7 @@ const superAdminItems: NavItem[] = [
 const clientItems: NavItem[] = [
   { label: "Overview", href: "/client", icon: House, primary: true },
   { label: "Projects", href: "/client/projects", icon: FolderOpen, primary: true },
+  { label: "Approvals", href: "/client/approvals", icon: CircleCheck, primary: true },
   { label: "Updates", href: "/client/updates", icon: Newspaper, primary: true },
   { label: "My Bruz team", href: "/client/team", icon: Users },
   { label: "Business profile", href: "/client/profile", icon: BriefcaseBusiness },

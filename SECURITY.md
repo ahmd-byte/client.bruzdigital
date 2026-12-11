@@ -21,7 +21,7 @@ Client business information, unpublished work, staff accounts, credentials, and 
 | T9 | Prompt injection through commits or issues | High | No model tools, delimited data, schema, human publishing | Adversarial fixtures |
 | T10 | Confidential data sent to AI provider | High | Opt-in per project, minimised and redacted evidence | Redaction unit tests |
 | T11 | XSS from stored or AI text | High | Rendered as text; no raw HTML; CSP with nonce | E2E |
-| T12 | Malicious upload | High | Type and size allow-list with content sniffing, no SVG or HTML, forced download | Integration |
+| T12 | Malicious upload | High | Type and size allow-list with content sniffing, no SVG or HTML, forced download. Files are not virus-scanned; only staff can add them | Integration |
 | T13 | Unsafe preview links | Medium | `https:` only, `noopener noreferrer`, never fetched by the server (no SSRF) | Unit |
 | T14 | CSRF | Medium | Server Action origin checks; SameSite cookies; secrets on API routes | Integration |
 | T15 | Credential stuffing | High | Auth rate limits, generic errors | Manual |

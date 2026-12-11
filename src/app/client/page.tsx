@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ActionNotice } from "@/components/shared/action-notice";
 import { EmptyState } from "@/components/shared/states";
+import { canApprove, listOwnDeliverables } from "@/features/approvals/service";
 import { requireClient } from "@/features/auth/session";
+import { buttonStyles } from "@/components/ui/button";
 import { ProjectSummary, Standing } from "@/features/projects/project-summary";
 import { isActive } from "@/features/projects/rules";
 import { getOwnTeam, listOwnProjects } from "@/features/projects/service";
@@ -15,7 +18,15 @@ const linkStyles = "inline-block py-2 text-brand underline underline-offset-4";
 
 export default async function ClientOverviewPage() {
   const { name } = await requireClient();
-  const [all, { updates }] = await Promise.all([listOwnProjects(), listOwnUpdates({ limit: 2 })]);
+  const [all, { updates }, deliverables, approver] = await Promise.all([
+    listOwnProjects(),
+    listOwnUpdates({ limit: 2 }),
+    listOwnDeliverables(),
+    canApprove(),
+  ]);
+  const waiting = approver
+    ? deliverables.filter((item) => item.deliverable_versions[0]!.status === "submitted")
+    : [];
   const active = await Promise.all(
     all.filter(isActive).map(async (project) => ({
       project,
@@ -25,6 +36,27 @@ export default async function ClientOverviewPage() {
   return (
     <>
       <h1 className="text-title font-semibold break-words">Welcome, {name}</h1>
+      {waiting.length > 0 && (
+        <div className="mt-6">
+          <ActionNotice
+            title={
+              waiting.length === 1
+                ? `${waiting[0]!.title} needs your approval`
+                : `${waiting.length} things need your approval`
+            }
+            action={
+              <Link
+                href={
+                  waiting.length === 1 ? `/client/approvals/${waiting[0]!.id}` : "/client/approvals"
+                }
+                className={buttonStyles()}
+              >
+                Review
+              </Link>
+            }
+          />
+        </div>
+      )}
       {all.length === 0 && (
         <EmptyState
           title="No projects yet"

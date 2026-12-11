@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import { FormDialog } from "@/components/shared/form-dialog";
 import { requireStaff } from "@/features/auth/session";
+import { RequestForm } from "@/features/drafts/forms";
 import { rejectDraft } from "@/features/drafts/actions";
 import { getPendingDraft } from "@/features/drafts/service";
 import { kindNames } from "@/features/github/schemas";
+import { visibleMilestones } from "@/features/projects/rules";
 import { getProject } from "@/features/projects/service";
 import { UpdateBody } from "@/features/updates/update-body";
 import { UpdateForm } from "@/features/updates/update-form";
@@ -27,14 +30,17 @@ export default async function DraftPage({
   const updates = `/admin/projects/${id}/updates`;
   if (!draft) redirect(updates);
 
-  const { output, concerns, evidence, model } = draft;
-  const words = {
+  const { output, concerns, evidence, model, edits } = draft;
+  const original = {
     title: output.title,
     summary: output.summary,
     done: joined(output.completedWork),
     doing: joined(output.workInProgress),
     planned: joined(output.nextSteps),
+    milestone_id: null,
   };
+  // Carry on from the last edit, if there is one.
+  const words = edits[0] ?? original;
   const toCheck = [
     ...concerns,
     ...output.uncertainties,
@@ -75,12 +81,13 @@ export default async function DraftPage({
               // A newer draft must not inherit the edits made to this one.
               key={draft.id}
               projectId={id}
-              draft={{ id: draft.id, ...words }}
-              milestones={project.milestones
-                .filter((m) => m.client_visible)
-                .map(({ id: value, name }) => ({ value, label: name }))}
+              draft={{ ...words, id: draft.id }}
+              milestones={visibleMilestones(project.milestones, words.milestone_id)}
             />
-            <div className="mt-6 border-t border-line pt-4">
+            <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-4">
+              <FormDialog label="Ask for another" title="Ask for another draft">
+                <RequestForm projectId={id} />
+              </FormDialog>
               <ConfirmAction
                 label="Reject draft"
                 title="Reject this draft?"
@@ -93,11 +100,48 @@ export default async function DraftPage({
         ) : (
           <>
             <h3 className="font-medium break-words">{words.title}</h3>
-            <UpdateBody update={words} />
+            <UpdateBody
+              update={{
+                summary: words.summary,
+                done: words.done,
+                doing: words.doing,
+                planned: words.planned,
+              }}
+            />
             <p className="mt-4 text-muted">A project lead can edit and publish it.</p>
           </>
         )}
       </section>
+
+      {edits.length > 0 && (
+        <section aria-labelledby="history" className="mb-8">
+          <h2 id="history" className="font-semibold">
+            History
+          </h2>
+          <ul className="mt-2 mb-2 list-disc space-y-1 pl-5 break-words">
+            {edits.map((edit) => (
+              <li key={edit.id}>
+                Edited by {edit.editor_name} on {formatDateTime(edit.created_at)}
+              </li>
+            ))}
+            <li>
+              Written by {model} on {formatDateTime(draft.created_at)}
+            </li>
+          </ul>
+          <details>
+            <summary className="cursor-pointer py-2 text-brand">What the AI wrote</summary>
+            <h3 className="mt-2 font-medium break-words">{original.title}</h3>
+            <UpdateBody
+              update={{
+                summary: original.summary,
+                done: original.done,
+                doing: original.doing,
+                planned: original.planned,
+              }}
+            />
+          </details>
+        </section>
+      )}
 
       <section aria-labelledby="evidence">
         <h2 id="evidence" className="font-semibold">

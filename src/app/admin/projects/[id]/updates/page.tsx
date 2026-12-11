@@ -6,6 +6,7 @@ import { requireStaff } from "@/features/auth/session";
 import { Drafting } from "@/features/drafts/drafting";
 import { getDrafting } from "@/features/drafts/service";
 import { ProjectHeader } from "@/features/projects/project-header";
+import { visibleMilestones } from "@/features/projects/rules";
 import { getProject } from "@/features/projects/service";
 import { withdrawUpdate } from "@/features/updates/actions";
 import { listUpdates } from "@/features/updates/service";
@@ -21,11 +22,7 @@ export default async function UpdatesPage({ params }: PageProps<"/admin/projects
   const project = await getProject(id);
   const [updates, drafting] = await Promise.all([listUpdates(id), getDrafting(id)]);
   const { editable } = project;
-  // Hidden milestones are left out: the client could not see which one was meant.
-  const milestones = (current?: string | null) =>
-    project.milestones
-      .filter((m) => m.client_visible || m.id === current)
-      .map(({ id: value, name }) => ({ value, label: name }));
+  const milestones = (current?: string | null) => visibleMilestones(project.milestones, current);
 
   return (
     <div className="max-w-3xl">

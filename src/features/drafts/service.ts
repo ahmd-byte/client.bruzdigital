@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { requireSuperAdmin } from "@/features/auth/session";
+import { requireStaff, requireSuperAdmin } from "@/features/auth/session";
 import { getProject, requireEditable } from "@/features/projects/service";
 import type { updateSchema } from "@/features/updates/schemas";
 import { aiProvider } from "@/lib/ai/provider";
@@ -58,7 +58,20 @@ export async function getDrafting(projectId: string) {
   };
 }
 
+const revisionRow = z.object({
+  id: z.number(),
+  editor_name: z.string(),
+  created_at: z.string(),
+  title: z.string(),
+  summary: z.string(),
+  done: z.string().nullable(),
+  doing: z.string().nullable(),
+  planned: z.string().nullable(),
+  milestone_id: z.string().nullable(),
+});
+
 const draftRow = pendingRow.extend({
+  ai_draft_revisions: z.array(revisionRow),
   model: z.string(),
   concerns: z.array(z.string()),
   ai_generation_runs: z.object({ evidence: z.object({ evidence: z.array(evidenceSchema) }) }),
@@ -70,14 +83,47 @@ export async function getPendingDraft(projectId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("ai_update_drafts")
-    .select("id, created_at, output, model, concerns, ai_generation_runs(evidence)")
+    .select(
+      `id, created_at, output, model, concerns, ai_generation_runs(evidence),
+       ai_draft_revisions(id, editor_name, created_at, title, summary, done, doing, planned,
+         milestone_id)`,
+    )
+    .order("id", { referencedTable: "ai_draft_revisions", ascending: false })
     .eq("project_id", projectId)
     .eq("status", "pending")
     .maybeSingle();
   if (error) throw new Error(`Could not load the draft: ${error.code}`);
   if (!data) return null;
-  const { ai_generation_runs: run, ...draft } = draftRow.parse(data);
-  return { ...draft, evidence: run.evidence.evidence };
+  const { ai_generation_runs: run, ai_draft_revisions: edits, ...draft } = draftRow.parse(data);
+  return { ...draft, edits, evidence: run.evidence.evidence };
+}
+
+const waitingRow = z.object({
+  id: z.string(),
+  created_at: z.string(),
+  model: z.string(),
+  title: z.string(),
+  projects: z.object({
+    id: z.string(),
+    name: z.string(),
+    client_organisations: z.object({ name: z.string() }),
+  }),
+});
+
+/** Drafts waiting for review on every project this member of staff is on, oldest first. */
+export async function listPendingDrafts() {
+  await requireStaff();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("ai_update_drafts")
+    .select(
+      "id, created_at, model, title:output->>title, projects!inner(id, name, archived_at, client_organisations(name))",
+    )
+    .eq("status", "pending")
+    .is("projects.archived_at", null)
+    .order("created_at");
+  if (error) throw new Error(`Could not load drafts: ${error.code}`);
+  return z.array(waitingRow).parse(data);
 }
 
 export async function saveSettings(
@@ -111,14 +157,15 @@ export async function requestDraft(projectId: string, note: string | null) {
   return failure(error);
 }
 
-export async function publishDraft(
+async function finish(
+  action: "publish_draft" | "save_draft_edits",
   projectId: string,
   draftId: string,
   input: z.infer<typeof updateSchema>,
 ) {
   await requireEditable(projectId);
   const supabase = await createClient();
-  const { error } = await supabase.rpc("publish_draft", {
+  const { error } = await supabase.rpc(action, {
     p_draft: draftId,
     p_title: input.title,
     p_summary: input.summary,
@@ -129,6 +176,15 @@ export async function publishDraft(
   });
   return failure(error);
 }
+
+type Input = z.infer<typeof updateSchema>;
+
+export const publishDraft = (projectId: string, draftId: string, input: Input) =>
+  finish("publish_draft", projectId, draftId, input);
+
+/** Keeps the edits without showing them to the client. */
+export const saveEdits = (projectId: string, draftId: string, input: Input) =>
+  finish("save_draft_edits", projectId, draftId, input);
 
 export async function rejectDraft(projectId: string, draftId: string) {
   await requireEditable(projectId);

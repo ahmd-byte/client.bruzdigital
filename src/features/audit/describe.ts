@@ -3,6 +3,13 @@ type Entry = { action: string; details: Record<string, Change> };
 
 const roles: Record<string, string> = { super_admin: "super admin", staff: "staff" };
 
+const versionChanges: Record<string, string> = {
+  submitted: "Sent for approval:",
+  approved: "Approved",
+  changes_requested: "Asked for changes to",
+  superseded: "Replaced with a newer version:",
+};
+
 const words = (value: unknown) => String(value ?? "").replaceAll("_", " ");
 
 /** Turns a log entry into a sentence. `subject` is the person or business it happened to. */
@@ -68,6 +75,15 @@ export function describe(
       return `Changed how often AI drafts are written for ${project}`;
     case "ai_update_drafts.update":
       return `AI draft for ${project}: ${words(status?.to)}`;
+    case "deliverable_versions.insert":
+      return `Prepared “${subject}” for ${project}`;
+    case "deliverable_versions.delete":
+      return `Discarded unsent work for ${project}`;
+    case "deliverable_versions.update":
+      if (status) {
+        return `${versionChanges[String(status.to)] ?? words(status.to)} “${subject}” for ${project}`;
+      }
+      break;
     case "progress_updates.insert":
       return `Published the update “${subject}” for ${project}`;
     case "progress_updates.update":

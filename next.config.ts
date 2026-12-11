@@ -5,7 +5,11 @@ const config: NextConfig = {
   reactStrictMode: true,
   // Our AGENTS.md is written by people; keep Next.js from editing it.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // Room for one attached file of 4 MB.
+    serverActions: { bodySizeLimit: "4.5mb" },
+  },
   // The per-request Content-Security-Policy is set in src/proxy.ts.
   headers: async () => [
     {

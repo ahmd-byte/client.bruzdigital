@@ -11,12 +11,15 @@ export function FormDialog({
   accessibleLabel,
   title,
   primary,
+  large,
   children,
 }: {
   label: string;
   accessibleLabel?: string;
   title: string;
   primary?: boolean;
+  /** Full-size, for client pages. */
+  large?: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -24,7 +27,7 @@ export function FormDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
-          size="compact"
+          size={large ? "default" : "compact"}
           variant={primary ? "primary" : "secondary"}
           aria-label={accessibleLabel}
         >
