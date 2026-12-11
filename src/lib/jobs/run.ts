@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { writeDraft } from "@/features/drafts/write";
 import { processGithubEvent } from "@/features/github/process";
+import { sendNotification } from "@/features/notifications/send";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { JobError } from "./error";
 
@@ -14,6 +15,7 @@ const TIME_LIMIT_MS = 25_000;
 const handlers: Record<string, (payload: unknown) => Promise<void>> = {
   "github.process": processGithubEvent,
   "ai.draft": writeDraft,
+  "email.send": sendNotification,
 };
 
 const jobSchema = z.object({
@@ -45,8 +47,10 @@ export async function runJobs() {
   const until = Date.now() + TIME_LIMIT_MS;
   const counts = { done: 0, failed: 0 };
   // Trouble here must not hold up the work already waiting.
-  const due = await supabase.rpc("queue_due_drafts");
-  if (due.error) console.error(`Could not queue drafts: ${due.error.code}`);
+  for (const due of ["queue_due_drafts", "queue_due_notices"]) {
+    const { error } = await supabase.rpc(due);
+    if (error) console.error(`${due} failed: ${error.code}`);
+  }
 
   while (Date.now() < until) {
     const { data, error } = await supabase.rpc("claim_jobs", {

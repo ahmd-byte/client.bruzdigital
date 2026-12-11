@@ -6,6 +6,7 @@ const port = 3100;
 
 export default defineConfig({
   testDir: "tests/e2e",
+  globalSetup: "./tests/e2e/global-setup.ts",
   forbidOnly: !!process.env.CI,
   fullyParallel: true,
   // The local database and browsers share one machine.

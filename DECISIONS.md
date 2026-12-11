@@ -80,6 +80,10 @@ Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR
 
 **ADR-031 — Work is sent only if someone can answer.** *Why:* otherwise it waits forever. *Trade-off:* a super admin must first let someone at the client approve.
 
+**ADR-032 — No email packages.** *Why:* one request to Resend and seven short messages do not need the `resend` or `react-email` packages planned earlier. *Trade-off:* a designed email template would need one.
+
+**ADR-033 — Triggers write notifications.** *Why:* every path that changes something is covered, and the notice commits with the change or not at all. *Trade-off:* the logic is in SQL.
+
 ## Repository and skill assessment (2026-12-11)
 
 | Repository | Licence | Verdict |

@@ -5,6 +5,8 @@ import { requireSuperAdmin } from "@/features/auth/session";
 import { getAiUsage } from "@/features/drafts/service";
 import { retryJob } from "@/features/github/actions";
 import { getIntegrations } from "@/features/github/service";
+import { getEmailHealth } from "@/features/notifications/service";
+import { jobNames } from "@/lib/jobs/names";
 import { currentTime, formatDateTime } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Integrations" };
@@ -12,9 +14,10 @@ export const metadata: Metadata = { title: "Integrations" };
 /** Work is normally picked up within a minute. */
 const LATE_MS = 10 * 60_000;
 
-const jobNames: Record<string, string> = {
-  "github.process": "GitHub activity",
-  "ai.draft": "AI draft",
+const emailModes = {
+  local: "Test inbox only. Nothing is really sent.",
+  resend: "On.",
+  off: "Switched off. Notifications still appear in the portal.",
 };
 
 export default async function IntegrationsPage() {
@@ -22,6 +25,7 @@ export default async function IntegrationsPage() {
   const { receiving, runnerReady, repositories, failed, waiting, oldestDue } =
     await getIntegrations();
   const ai = await getAiUsage();
+  const email = await getEmailHealth(currentTime());
   const late = oldestDue !== null && currentTime() - Date.parse(oldestDue) > LATE_MS;
 
   return (
@@ -71,6 +75,16 @@ export default async function IntegrationsPage() {
           {ai.model
             ? `Using ${ai.model}. Today: ${ai.calls} ${ai.calls === 1 ? "request" : "requests"}, about $${ai.spentUsd.toFixed(2)} of the $${ai.budgetUsd.toFixed(2)} limit.`
             : "Switched off: no AI is set up. Updates are written by hand."}
+        </p>
+      </section>
+
+      <section aria-labelledby="email" className="mt-10">
+        <h2 id="email" className="font-semibold">
+          Staff email
+        </h2>
+        <p className="text-muted">{emailModes[email.mode]}</p>
+        <p className={email.failed > 0 ? "text-danger" : "text-muted"}>
+          Last 7 days: {email.sent} sent, {email.failed} failed.
         </p>
       </section>
 

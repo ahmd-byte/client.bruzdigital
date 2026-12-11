@@ -255,6 +255,9 @@ export async function writeDraft(payload: unknown) {
         .eq("status", "queued"),
       "record",
     );
+    if (final && error instanceof AiError) {
+      await must(db.rpc("report_failure", { p_what: "ai.draft" }), "report");
+    }
     // Back in the queue, to be tried again later.
     if (!final) throw new JobError(error.message);
   }

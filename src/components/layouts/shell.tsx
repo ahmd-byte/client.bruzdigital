@@ -6,8 +6,17 @@ import { Wordmark } from "@/components/shared/wordmark";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-/** `primary` items get a place in the client's phone bar; the rest go under More. */
-export type NavItem = { label: string; href: string; icon: LucideIcon; primary?: boolean };
+/**
+ * `badge` counts what is unread.
+ * `primary` items get a place in the client's phone bar; the rest go under More.
+ */
+export type NavItem = {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  primary?: boolean;
+  badge?: number;
+};
 
 type ShellProps = {
   items: NavItem[];
@@ -29,6 +38,24 @@ function SkipLink() {
   );
 }
 
+function Badge({ count, className }: { count?: number; className?: string }) {
+  if (!count) return null;
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[0.6875rem] leading-none font-semibold text-white",
+        className,
+      )}
+    >
+      {count > 9 ? "9+" : count}
+    </span>
+  );
+}
+
+const Unread = ({ count }: { count?: number }) =>
+  count ? <span className="sr-only">, {count} unread</span> : null;
+
 function NavList({
   items,
   currentHref,
@@ -42,7 +69,7 @@ function NavList({
 }) {
   return (
     <ul className="flex flex-col gap-0.5">
-      {items.map(({ label, href, icon: Icon }) => {
+      {items.map(({ label, href, icon: Icon, badge }) => {
         const current = href === currentHref;
         const link = (
           <Link
@@ -57,7 +84,11 @@ function NavList({
             )}
           >
             <Icon size={dense ? 16 : 20} aria-hidden className="shrink-0" />
-            {label}
+            <span>
+              {label}
+              <Unread count={badge} />
+            </span>
+            <Badge count={badge} className="ml-auto" />
           </Link>
         );
         return <li key={href}>{closeOnPick ? <DialogClose asChild>{link}</DialogClose> : link}</li>;
@@ -98,7 +129,7 @@ export function ClientShell({ items, currentHref, workspaceName, account, childr
         )}
       >
         <ul className="flex">
-          {primary.map(({ label, href, icon: Icon }) => (
+          {primary.map(({ label, href, icon: Icon, badge }) => (
             <li key={href} className="min-w-0 flex-1">
               <Link
                 href={href}
@@ -108,8 +139,14 @@ export function ClientShell({ items, currentHref, workspaceName, account, childr
                   href === currentHref ? "font-semibold text-brand" : "text-muted",
                 )}
               >
-                <Icon size={20} aria-hidden />
-                {label}
+                <span className="relative">
+                  <Icon size={20} aria-hidden />
+                  <Badge count={badge} className="absolute -top-2 left-1/2" />
+                </span>
+                <span>
+                  {label}
+                  <Unread count={badge} />
+                </span>
               </Link>
             </li>
           ))}
@@ -136,6 +173,7 @@ export function ClientShell({ items, currentHref, workspaceName, account, childr
 
 /** Dense layout: fixed sidebar on desktop, menu dialog on small screens. */
 export function AdminShell({ items, currentHref, workspaceName, account, children }: ShellProps) {
+  const unread = items.reduce((total, { badge = 0 }) => total + badge, 0);
   return (
     <div className="min-h-dvh bg-white text-ui lg:grid lg:grid-cols-[13rem_1fr]">
       <SkipLink />
@@ -151,10 +189,13 @@ export function AdminShell({ items, currentHref, workspaceName, account, childre
         <div className={cn("lg:hidden", items.length < 2 && "hidden")}>
           <Dialog>
             <DialogTrigger
-              aria-label="Open menu"
+              aria-label={unread ? `Open menu, ${unread} unread` : "Open menu"}
               className="grid size-11 place-items-center rounded-control hover:bg-brand-tint"
             >
-              <Menu size={20} aria-hidden />
+              <span className="relative">
+                <Menu size={20} aria-hidden />
+                <Badge count={unread} className="absolute -top-2 left-1/2" />
+              </span>
             </DialogTrigger>
             <DialogContent title="Menu">
               <nav aria-label="Main">

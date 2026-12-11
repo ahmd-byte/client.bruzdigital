@@ -34,8 +34,6 @@ Checked against npm on 2026-12-11. Installed versions are pinned in `package.jso
 | @supabase/supabase-js / ssr | 2.120 / 0.12 | Publishable and secret keys; `getClaims()` on the server |
 | supabase (CLI) | 3.6 | Local stack needs Docker on Windows |
 | zod | 4.6 | |
-| react-email | 6.11 | Replaces `@react-email/components`, now deprecated |
-| resend | 6.43 | Behind the email interface |
 | vitest / playwright / @axe-core/playwright | 5.1 / 1.66 / 4.14 | |
 
 Not adopted: TanStack Table, React Hook Form, Storybook, Sentry (ADR-009).
@@ -121,7 +119,9 @@ Changes from the brief's list: `staff_roles` became `staff_members`; `approval_r
 | deliverable_versions | unique (deliverable, version); review status; fixed once sent |
 | attachments | up to 5 per version, 4 MB each; stored under a generated path, downloaded through `/files/[id]` |
 | approval_decisions | unique (version); append-only; feedback required for changes requested |
-| notifications, email_deliveries | unique `dedupe_key` |
+| notifications | unique `dedupe_key`; own rows only |
+| email_deliveries | one per notification; status and a short error, never words or addresses |
+| notification_preferences | the kinds of email a member of staff does not want |
 | processing_jobs | unique `idempotency_key`; attempts, `run_after`, `locked_until` |
 | audit_logs | append-only; update and delete revoked |
 
@@ -153,7 +153,7 @@ Project lead or super admin may make the rest. Archiving is a separate flag, sup
 
 ## 7. Background jobs
 
-`processing_jobs` in Postgres; workers claim with `FOR UPDATE SKIP LOCKED` and a lease. Failures retry with exponential backoff and jitter, up to 5 attempts, then *dead*, shown under Integrations (email alert: Stage 9). `POST /api/jobs/run` is protected by `JOB_RUNNER_SECRET`. Locally it is called by `npm run jobs`; in production the scheduler is Supabase Cron (`pg_cron`), avoiding Vercel Cron, which is once-daily on Hobby and now labelled legacy.
+`processing_jobs` in Postgres; workers claim with `FOR UPDATE SKIP LOCKED` and a lease. Failures retry with exponential backoff and jitter, up to 5 attempts, then *dead*, shown under Integrations and reported to super admins once a day for each kind. `POST /api/jobs/run` is protected by `JOB_RUNNER_SECRET`. Locally it is called by `npm run jobs`; in production the scheduler is Supabase Cron (`pg_cron`), avoiding Vercel Cron, which is once-daily on Hobby and now labelled legacy.
 
 Jobs: `github.process`, `ai.draft`, `email.send`, `milestone.overdue_scan`, `summary.daily`, `summary.weekly`.
 
@@ -185,19 +185,21 @@ The job redacts each line, withholds any that may hold a secret, saves it to `gi
 
 Pipeline: opt-in check → budget check → evidence package → redaction → generate → schema check → evidence-ID check → quality review → draft → notify lead. Evidence IDs not in the package cause rejection. Evidence is delimited as data; since the model has no tools and cannot publish, a successful injection yields at worst a bad draft for a person to reject.
 
-The job records each step: a problem that may pass, such as a timeout, returns the job to the queue; any other ends the run with a reason staff can read. `lib/ai/brief.ts` builds everything the AI sees. If the quality review fails, the draft is kept with a warning. `publish_draft` publishes and closes a draft in one transaction. `queue_due_drafts` runs with the job runner and asks for automatic drafts only where there is new activity. `ai_draft_revisions` and email to the lead come in Stages 8 and 9.
+The job records each step: a problem that may pass, such as a timeout, returns the job to the queue; any other ends the run with a reason staff can read. `lib/ai/brief.ts` builds everything the AI sees. If the quality review fails, the draft is kept with a warning. `publish_draft` publishes and closes a draft in one transaction. `queue_due_drafts` runs with the job runner and asks for automatic drafts only where there is new activity.
 
 Spending is reserved against `AI_DAILY_BUDGET_USD` before each call. There is no fallback to another provider.
 
 ## 10. Notifications
 
-A domain event writes rows in the same transaction. Clients get `notifications` only. Staff get `notifications` plus an `email_deliveries` row. Client email is limited to invitation, recovery and security, sent by Auth or the invitation service. Emails carry a short line and a portal link. Until Stage 9 nothing is delivered: invitations go to the local mail catcher only, and links are never logged.
+A domain event writes rows in the same transaction. Clients get `notifications` only. Staff get `notifications` plus an `email_deliveries` row. Client email is limited to invitation, recovery and security, sent by Auth or the invitation service. Emails carry a short line and a portal link. In development and tests every email goes to the local test inbox; elsewhere nothing is sent unless `EMAIL_DELIVERY_ENABLED` is on, and then through Resend by `fetch`. Links are never logged.
+
+Database triggers write the rows, so no page can forget to. `private.notify` skips whoever did the thing, uses a unique key so an event tells a person once, and replaces unread news about the same thing. Row security hides a notice as soon as its reader loses the project. `email.send` jobs check again, just before sending, that the person is still staff, still on the project and still wants it. `queue_due_notices` runs with the job runner to find overdue milestones and answers due within two days.
 
 | Event | Recipients |
 |---|---|
 | Approval or change request | Project lead and team members on the deliverable |
 | Draft awaiting review | Project lead |
-| Task assigned | Assignee |
+| Task assigned, or put on a project | That person |
 | Overdue milestone | Lead and super admins, once per milestone per due date |
 | Integration or AI failure | Super admins |
 

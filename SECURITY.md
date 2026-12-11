@@ -38,7 +38,9 @@ HTTP-only, SameSite=Lax cookies, Secure when the address is https. Identity is v
 
 Suspension and role changes apply on the next request, because access is read from tables. A password reset ends other sessions, but a token already issued stays valid for up to an hour. All staff need a second factor (`aal2`), enforced in the database. Changing a password needs an emailed link from the last 15 minutes.
 
-**Invitation links:** real email is not connected, so an admin sees each new link once and passes it on. Anyone holding it can activate that account; a new link or a cancellation stops it. The local test inbox also gets a copy.
+**Email:** staff emails name the project and nothing more; feedback, titles and AI words are read after signing in. Clients are never sent project news by email.
+
+**Invitation links:** real email is not switched on, so an admin sees each new link once and passes it on. Anyone holding it can activate that account; a new link or a cancellation stops it. The local test inbox also gets a copy.
 
 **Known gaps:** no inactivity limit yet (proposed: 8 hours for staff, 7 days for clients); no self-service recovery for a lost authenticator, so a super admin must reset it through Supabase; leaked-password checking is off.
 

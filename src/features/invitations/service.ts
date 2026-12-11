@@ -75,7 +75,12 @@ export async function deliver(
   to: { email: string; fullName: string; organisation: string | null },
 ): Promise<Sent> {
   const link = new URL(`/invite/${token}`, env().NEXT_PUBLIC_APP_URL).href;
-  await sendEmail(invitationEmail({ ...to, to: to.email, link }));
+  try {
+    await sendEmail(invitationEmail({ ...to, to: to.email, link }), hashToken(token));
+  } catch {
+    // Never with the address or link. The person inviting gets the link either way.
+    console.warn("An invitation email was not sent.");
+  }
   return { link };
 }
 

@@ -6,6 +6,9 @@ select no_plan();
 -- Clients A and B; staff: c1 super admin, c2 lead of A's project, c4 unassigned.
 -- Anything already waiting locally would be picked up too. Rolled back at the end.
 delete from processing_jobs;
+-- These tests are about the queue itself; notifications.test.sql covers what else joins it.
+alter table project_members disable trigger notify;
+alter table processing_jobs disable trigger notify;
 insert into auth.users (id, email) select ('00000000-0000-0000-0000-0000000000' || x)::uuid,
   x || '@t.test' from unnest(array['a1', 'c1', 'c2', 'c4']) x;
 insert into profiles (id, email, full_name)
