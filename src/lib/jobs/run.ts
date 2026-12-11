@@ -47,7 +47,7 @@ export async function runJobs() {
   const until = Date.now() + TIME_LIMIT_MS;
   const counts = { done: 0, failed: 0 };
   // Trouble here must not hold up the work already waiting.
-  for (const due of ["queue_due_drafts", "queue_due_notices"]) {
+  for (const due of ["queue_due_drafts", "queue_due_notices", "tidy_up"]) {
     const { error } = await supabase.rpc(due);
     if (error) console.error(`${due} failed: ${error.code}`);
   }

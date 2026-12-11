@@ -2,10 +2,11 @@
 
 import { ErrorState } from "@/components/shared/states";
 
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+export default function ErrorPage() {
   return (
     <main className="mx-auto max-w-xl px-6 py-16">
-      <ErrorState as="h1" onRetry={reset} />
+      {/* Only loading the page afresh asks the server again. */}
+      <ErrorState as="h1" onRetry={() => window.location.reload()} />
     </main>
   );
 }

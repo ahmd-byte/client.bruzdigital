@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/states";
+import { Pager } from "@/components/shared/pager";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { InputField, SelectField } from "@/components/ui/field";
 import { requireSuperAdmin } from "@/features/auth/session";
@@ -8,6 +9,7 @@ import { clientStatuses } from "@/features/clients/schemas";
 import { listClients } from "@/features/clients/service";
 import { statusNames } from "@/features/clients/status";
 import { formatDate } from "@/lib/dates";
+import { pageNumber, PAGE_SIZE } from "@/lib/paging";
 
 export const metadata: Metadata = { title: "Clients" };
 
@@ -16,7 +18,9 @@ export default async function ClientsPage({ searchParams }: PageProps<"/admin/cl
   const params = await searchParams;
   const search = typeof params.search === "string" ? params.search.trim().slice(0, 160) : "";
   const status = clientStatuses.find((value) => value === params.status);
-  const clients = await listClients({ search, status });
+  const page = pageNumber(params.page);
+  const found = await listClients({ search, status, page });
+  const clients = found.slice(0, PAGE_SIZE);
   const filtered = search !== "" || status !== undefined;
 
   return (
@@ -103,6 +107,12 @@ export default async function ClientsPage({ searchParams }: PageProps<"/admin/cl
           </ul>
         </>
       )}
+      <Pager
+        path="/admin/clients"
+        params={{ search, status: status }}
+        page={page}
+        more={found.length > PAGE_SIZE}
+      />
     </>
   );
 }

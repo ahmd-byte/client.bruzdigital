@@ -4,6 +4,7 @@ import { cache } from "react";
 import { z } from "zod";
 import { requireClient, requireStaff, requireSuperAdmin } from "@/features/auth/session";
 import { refusal } from "@/lib/db-error";
+import { pageRange } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
 import { projectStatuses, settleProgress, type ProjectStatus } from "./rules";
 import type { newProjectSchema, Plan, progressSchema, projectSchema } from "./schemas";
@@ -42,6 +43,8 @@ type Filter = {
   status?: ProjectStatus;
   archived?: boolean;
   organisationId?: string;
+  /** All of them, unless given. */
+  page?: number;
 };
 
 async function list(filter: Filter = {}) {
@@ -50,6 +53,7 @@ async function list(filter: Filter = {}) {
     .from("projects")
     .select(summaryColumns)
     .order("created_at", { ascending: false })
+    .order("id")
     .order("position", { referencedTable: "milestones" });
   query = filter.archived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
   if (filter.status) query = query.eq("status", filter.status);
@@ -57,6 +61,7 @@ async function list(filter: Filter = {}) {
   if (filter.search) {
     query = query.ilike("name", `%${filter.search.replace(/[\\%_]/g, "\\$&")}%`);
   }
+  if (filter.page) query = query.range(...pageRange(filter.page));
   const { data, error } = await query;
   if (error) throw new Error(`Could not load projects: ${error.code}`);
   return z.array(summarySchema).parse(data);

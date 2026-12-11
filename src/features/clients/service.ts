@@ -4,6 +4,7 @@ import { requireClient, requireSuperAdmin } from "@/features/auth/session";
 import { deliver, invite, type Sent } from "@/features/invitations/service";
 import { refusal } from "@/lib/db-error";
 import { createClient } from "@/lib/supabase/server";
+import { pageRange } from "@/lib/paging";
 import { createToken, hashToken } from "@/lib/tokens";
 import {
   clientStatuses,
@@ -45,18 +46,24 @@ const clientSchema = rowSchema.extend({
   ),
 });
 
-/** Archived clients are left out unless asked for. */
-export async function listClients(filter: { search?: string; status?: ClientStatus }) {
+/** Archived clients are left out unless asked for. All of them, unless given a page. */
+export async function listClients(filter: {
+  search?: string;
+  status?: ClientStatus;
+  page?: number;
+}) {
   await requireSuperAdmin();
   const supabase = await createClient();
   let query = supabase
     .from("client_organisations")
     .select("id, name, industry, status, created_at")
-    .order("name");
+    .order("name")
+    .order("id");
   query = filter.status ? query.eq("status", filter.status) : query.neq("status", "archived");
   if (filter.search) {
     query = query.ilike("name", `%${filter.search.replace(/[\\%_]/g, "\\$&")}%`);
   }
+  if (filter.page) query = query.range(...pageRange(filter.page));
   const { data, error } = await query;
   if (error) throw new Error(`Could not load clients: ${error.code}`);
   return z.array(rowSchema).parse(data);

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/states";
+import { Pager } from "@/components/shared/pager";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { InputField, SelectField } from "@/components/ui/field";
 import { requireStaff } from "@/features/auth/session";
 import { ProjectList } from "@/features/projects/project-list";
 import { projectStatuses, projectStatusNames } from "@/features/projects/rules";
 import { listProjects } from "@/features/projects/service";
+import { pageNumber, PAGE_SIZE } from "@/lib/paging";
 
 export const metadata: Metadata = { title: "Projects" };
 
@@ -16,7 +18,9 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/admin/p
   const search = typeof params.search === "string" ? params.search.trim().slice(0, 160) : "";
   const status = projectStatuses.find((value) => value === params.status);
   const archived = params.status === "archived";
-  const projects = await listProjects({ search, status, archived });
+  const page = pageNumber(params.page);
+  const found = await listProjects({ search, status, archived, page });
+  const projects = found.slice(0, PAGE_SIZE);
   const superAdmin = role === "super_admin";
 
   return (
@@ -70,6 +74,12 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/admin/p
           }
         />
       )}
+      <Pager
+        path="/admin/projects"
+        params={{ search, status: archived ? "archived" : status }}
+        page={page}
+        more={found.length > PAGE_SIZE}
+      />
     </>
   );
 }
