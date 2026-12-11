@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* Design tokens. Values and measured contrast: DESIGN.md sections 2-3. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-frost: #f3f7fb;
+  --color-line: #d8e1ea;
+  --color-control: #7a8ca0;
+  --color-muted: #52657a;
+  --color-ink: #10243a;
+  --color-brand: #163b8c;
+  --color-brand-strong: #102c6b;
+  --color-brand-tint: #e6ecf8;
+  --color-turquoise: #16b8c4;
+  --color-turquoise-text: #0b6f78;
+  --color-orange: #f49a38;
+  --color-orange-text: #8f4b00;
+  --color-orange-tint: #fef4e8;
+  --color-success: #1b6e45;
+  --color-danger: #b3261e;
+  --color-danger-tint: #fdeeed;
+
+  --font-sans: var(--font-app), system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1rem;
+  --text-ui: 0.875rem;
+  --text-ui--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.75rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-display: 1.875rem;
+  --text-display--line-height: 2.25rem;
+
+  --radius-*: initial;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-overlay: 0 12px 32px rgb(16 36 58 / 0.16);
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-frost);
+    color: var(--color-ink);
+    color-scheme: light;
+  }
+
+  body {
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

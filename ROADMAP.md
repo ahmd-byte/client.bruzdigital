@@ -4,8 +4,8 @@ One stage at a time. Each ends with the quality gates in [AGENTS.md](AGENTS.md) 
 
 | Stage | Depends on | Done when |
 |---|---|---|
-| 0 Research and preparation | – | Founder approves the plan |
-| 1 Foundation: app, tooling, tokens, layouts | 0, D2, D6 | Typecheck, lint, unit and one E2E test run green; token page reviewed at 3 widths |
+| 0 Research and preparation | – | Founder approves the plan. **Done 2026-12-11** |
+| 1 Foundation: app, tooling, tokens, layouts | 0, D2, D6 | Typecheck, lint, unit and one E2E test run green; token page reviewed at 3 widths. **Done 2026-12-11** |
 | 2 Database and auth | 1, Docker | Migrations rebuild from zero; tenant isolation, invitation and MFA tests pass |
 | 3 Admin: clients, team, invitations, audit | 2 | Scenario A passes |
 | 4 Projects, milestones, tasks | 3 | Scenario B passes; progress rule tests pass |

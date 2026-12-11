@@ -1,6 +1,6 @@
 # Security
 
-Status: **design; nothing here is implemented or tested yet.**
+Status: **design, except** security headers, per-request CSP nonce and startup configuration checks, which are implemented and tested (Stage 1).
 
 ## 1. Protecting
 

@@ -1,6 +1,6 @@
 # Design
 
-Status: proposal; visual decisions are confirmed against real screens at Stage 1.
+Status: in use. Tokens live in `src/app/globals.css`; previews are at `/dev/design`, `/dev/client` and `/dev/admin` (development and test only).
 
 ## 1. Principles
 
@@ -80,4 +80,10 @@ Screenshots at 360, 768 and 1280 → critique → keyboard and axe → fix → l
 
 ### Open design issues
 
-None yet.
+From the Stage 1 review at 360, 768 and 1280 px:
+
+- **Stage 5:** "Done / Now / Next" does not line up with the dots on the rail above it. Align them or add labels to the dots.
+- **Stage 5:** the phone "More" menu opens mid-screen; a sheet rising from the bar would be closer to the thumb.
+- Hanken Grotesk is in use; the planned comparison with a second typeface was not done.
+- The official logo is needed. A text wordmark and a placeholder icon stand in.
+- Screen-reader testing by hand has not been done.

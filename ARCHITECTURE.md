@@ -23,14 +23,14 @@ Page loads never call GitHub, DeepSeek or the email provider.
 
 ## 2. Versions
 
-Checked against npm on 2026-12-11. Exact versions are pinned at Stage 1.
+Checked against npm on 2026-12-11. Installed versions are pinned in `package.json`.
 
 | Package | Line | Note |
 |---|---|---|
 | Node | 24 LTS | Machine has 22.22.3, which satisfies every package below; move before production |
 | next / react | 16.5 / 19.3 | `proxy.ts` replaces the deprecated `middleware.ts` |
 | typescript | **6.0.x** | 7.0 is out, but `eslint-config-next` and `typescript-eslint` require `<6.1` |
-| tailwindcss / shadcn | 4.3 / 4.24 | Copy in only the components used |
+| tailwindcss / shadcn | 4.3 / 4.24 | Radix primitives, styled here (ADR-015) |
 | @supabase/supabase-js / ssr | 2.120 / 0.12 | Publishable and secret keys; `getClaims()` on the server |
 | supabase (CLI) | 3.6 | Local stack needs Docker on Windows |
 | zod | 4.6 | |

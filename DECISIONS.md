@@ -12,11 +12,11 @@
 | D6 | Install Impeccable and the Vercel skills? | Yes, project-only, reviewed first, without hook or telemetry | Stage 1 |
 | D7 | Initial team names and titles | Confirm; no accounts or emails created meanwhile | Pilot |
 
-Stage 1 is unblocked once the plan is approved and D2 and D6 are answered. Stage 2 also needs Docker Desktop running.
+**Answered 2026-12-11:** the Stage 0 plan is approved, including D2 (moved to `C:\dev\client.bruzdigital`) and D6. D1, D3, D4, D5 and D7 are open. Stage 2 needs D4 and Docker Desktop running.
 
 ## Records
 
-Status of all: **Proposed**.
+Status: ADR-001 to ADR-011 **approved** with the Stage 0 plan on 2026-12-11. ADR-012 onward are routine engineering decisions.
 
 **ADR-001 — Modular monolith.** One Next.js app and one database. *Alternative:* separate API or workers. *Why:* small team, shared transactions. *Trade-off:* jobs share the app's runtime limits.
 
@@ -40,6 +40,14 @@ Status of all: **Proposed**.
 
 **ADR-011 — Merge approval_requests into deliverable_versions.** *Why:* always one-to-one. *Trade-off:* a future multi-reviewer flow would split it again.
 
+**ADR-012 — Impeccable as text only.** D6 said no hook or telemetry. Review showed its launcher downloads a native binary and reports usage by default, so only its written guidance is vendored. *Trade-off:* no automatic slop detector; design review is by eye and axe.
+
+**ADR-013 — ESLint 9.** npm resolved 9.39, which is no longer supported upstream, because the Next lint config's plugins do not all accept 10. *Trade-off:* development tool only; revisit with Next updates.
+
+**ADR-014 — Nonce-based CSP, every page dynamic.** *Why:* strongest script protection, and authenticated pages are dynamic anyway. *Trade-off:* no static prerendering.
+
+**ADR-015 — Radix primitives with our own styling instead of the shadcn CLI.** shadcn components are copied-in Radix wrappers; ours follow the same pattern without its default look. *Trade-off:* each new component is added by hand.
+
 ## Repository and skill assessment (2026-12-11)
 
 | Repository | Licence | Verdict |
@@ -56,4 +64,4 @@ Status of all: **Proposed**.
 | pgTAP | Not reported by GitHub; confirm | Adopt through the Supabase local stack, test only |
 | storybook, TanStack/table, react-hook-form, sentry | MIT | Not now (ADR-009) |
 
-Skills were assessed from their READMEs; their code has not been reviewed and **nothing has been installed**. All listed repositories exist and none is archived.
+Skills were assessed from their READMEs; at Stage 1 the adopted skills' text and Impeccable's launcher were reviewed and the skills vendored in `.claude/skills` (ADR-012). All listed repositories exist and none is archived.

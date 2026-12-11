@@ -2,7 +2,7 @@
 
 A private workspace where Bruz Digital's clients see progress and approve work.
 
-**Status: Stage 0, planning. There is no application code yet. Not deployed; production deployment is locked.**
+**Status: Stage 1, foundation. No sign-in, database or real features yet. Not deployed; production deployment is locked.**
 
 ## Documents
 
@@ -10,8 +10,22 @@ A private workspace where Bruz Digital's clients see progress and approve work.
 
 ## Local setup
 
-Commands arrive with Stage 1 and the database at Stage 2. Needed: Node 22.12+ (24 preferred), npm, and Docker Desktop. Copy `.env.example` to `.env.local`; AI, GitHub and email can stay blank.
+Needed: Node 22.12+ (24 preferred), npm, and Microsoft Edge for browser tests (or set `PLAYWRIGHT_CHANNEL`). Docker Desktop is needed from Stage 2.
+
+```powershell
+npm ci --ignore-scripts
+Copy-Item .env.example .env.local
+npm run dev
+```
+
+Open <http://localhost:3000/dev/design>. AI, GitHub and email settings can stay blank.
+
+| Command | Does |
+|---|---|
+| `npm run check` | Types, lint, formatting, unit tests |
+| `npm run test:e2e` | Builds, then runs browser and accessibility tests |
+| `npm run format` | Fixes formatting |
 
 ## Limitations
 
-Nothing is runnable yet. GitHub, DeepSeek and email stay on fixtures and local adapters until separately authorised.
+Only design previews exist. The first build needs internet access to fetch the font. GitHub, DeepSeek and email stay on fixtures and local adapters until separately authorised.

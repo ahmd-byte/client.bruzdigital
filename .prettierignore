@@ -1,0 +1,5 @@
+.claude/
+.next/
+package-lock.json
+next-env.d.ts
+*.md
