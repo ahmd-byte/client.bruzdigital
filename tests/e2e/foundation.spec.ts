@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const pages = ["/", "/dev/design", "/dev/client", "/dev/admin", "/missing"];
+const pages = ["/", "/dev", "/dev/design", "/dev/client", "/dev/admin", "/missing"];
 const widths = [360, 768, 1280];
 
 for (const path of pages) {
